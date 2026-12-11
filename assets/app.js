@@ -370,7 +370,7 @@
           firstHeading.remove();
         }
 
-        document.title = (titleBox ? titleBox.textContent : '文章') + ' · Yulong Wu';
+        document.title = (titleBox ? titleBox.textContent : '文章') + ' · Jade Wu';
 
         if (window.hljs) {
           Array.prototype.forEach.call(articleBody.querySelectorAll('pre code'), function (block) {
