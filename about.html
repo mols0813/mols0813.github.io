@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关于 · Your Name</title>
+<meta name="description" content="关于 Your Name。">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">Your Name</a>
+    <nav class="nav">
+      <a href="blog.html">文章</a>
+      <a href="about.html" aria-current="page">关于</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 5 5M19 19l-1.5-1.5M17.5 6.5 19 5M5 19l1.5-1.5"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" style="padding-bottom:0">
+      <h1 style="font-size:1.9rem">关于我</h1>
+      <p class="lede">这段话是最值得认真写的部分。不用写得多厉害，写清楚你现在关心什么、在做什么就够了。</p>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">现在</h2>
+      <p>在 <strong>某公司</strong> 做 <strong>某方向</strong> 的工程工作，主要和 数据 / 存储 / 调度 打交道。</p>
+      <p>业余时间维护两个开源项目，偶尔写点东西把想法整理清楚——写作对我更像是思考的副产品，而不是输出任务。</p>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">经历</h2>
+      <ul class="timeline">
+        <li>
+          <span class="when">2024 —</span>
+          <span class="what"><strong>某公司 · 高级工程师</strong><span>负责某系统的设计与演进。</span></span>
+        </li>
+        <li>
+          <span class="when">2021 — 2024</span>
+          <span class="what"><strong>某公司 · 工程师</strong><span>从零搭建某服务，峰值 QPS 若干。</span></span>
+        </li>
+        <li>
+          <span class="when">2020</span>
+          <span class="what"><strong>某大学 · 计算机</strong><span>本科毕业。</span></span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">联系</h2>
+      <p>想聊技术或者别的，直接发邮件最快：<a href="mailto:you@example.com">you@example.com</a></p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Your Name</span>
+    <span>
+      <a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="mailto:you@example.com">Email</a>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
