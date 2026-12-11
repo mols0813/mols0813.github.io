@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Name · 个人主页</title>
+<meta name="description" content="Your Name 的个人主页与博客，记录技术笔记、读书和一些没想清楚的问题。">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">Your Name</a>
+    <nav class="nav">
+      <a href="blog.html">文章</a>
+      <a href="about.html">关于</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 5 5M19 19l-1.5-1.5M17.5 6.5 19 5M5 19l1.5-1.5"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <div class="avatar">Y</div>
+      <h1>你好，我是 Your Name</h1>
+      <p class="lede">写后端和基础设施，喜欢把复杂系统拆成能看懂的小块。</p>
+      <p class="lede">这里放我读过的书、踩过的坑，以及一些还没想明白的问题。</p>
+      <div class="chips">
+        <span class="chip">分布式系统</span>
+        <span class="chip">Go</span>
+        <span class="chip">Python</span>
+        <span class="chip">PostgreSQL</span>
+        <span class="chip">读书笔记</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">最近写的<a class="more" href="blog.html">全部文章 →</a></h2>
+      <div id="latest-posts">
+        <p class="empty">加载中…</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">在做的东西</h2>
+      <ul class="projects">
+        <li>
+          <a class="project-name" href="https://github.com/yourname" target="_blank" rel="noopener">project-one</a>
+          <p class="project-desc">一句话说明这个东西解决了什么问题，以及它在技术上最有意思的地方。</p>
+        </li>
+        <li>
+          <a class="project-name" href="https://github.com/yourname" target="_blank" rel="noopener">project-two</a>
+          <p class="project-desc">第二个项目。没有的话整段删掉，留白比凑数好看。</p>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Your Name</span>
+    <span>
+      <a href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="mailto:you@example.com">Email</a>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
