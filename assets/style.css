@@ -11,6 +11,11 @@ html { -webkit-text-size-adjust: 100%; }
   --border: #e5e0d8;
   --accent: #a0522d;
   --code-bg: #f2eee8;
+  --tok-key: #9c4a1f;
+  --tok-str: #4d6b3c;
+  --tok-num: #74508f;
+  --tok-fn: #2a6480;
+  --tok-meta: #7a6a55;
   --radius: 10px;
   --maxw: 680px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -27,6 +32,11 @@ html { -webkit-text-size-adjust: 100%; }
   --border: #2b2723;
   --accent: #d98b5f;
   --code-bg: #1a1815;
+  --tok-key: #e59a6b;
+  --tok-str: #a8c78e;
+  --tok-num: #c4a4e0;
+  --tok-fn: #8fc3da;
+  --tok-meta: #b09b82;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,6 +49,11 @@ html { -webkit-text-size-adjust: 100%; }
     --border: #2b2723;
     --accent: #d98b5f;
     --code-bg: #1a1815;
+    --tok-key: #e59a6b;
+    --tok-str: #a8c78e;
+    --tok-num: #c4a4e0;
+    --tok-fn: #8fc3da;
+    --tok-meta: #b09b82;
   }
 }
 
@@ -442,6 +457,87 @@ a { color: inherit; }
 
 .timeline .what strong { display: block; font-weight: 600; font-size: 16px; }
 .timeline .what span { font-size: 14.5px; color: var(--muted); }
+
+/* ---------- 焦点可见性 ---------- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ---------- 代码高亮 ---------- */
+.prose pre code.hljs { color: var(--fg); background: none; }
+
+.hljs-comment,
+.hljs-quote { color: var(--muted); font-style: italic; }
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-type,
+.hljs-literal { color: var(--tok-key); }
+
+.hljs-string,
+.hljs-attr,
+.hljs-template-variable,
+.hljs-addition { color: var(--tok-str); }
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet { color: var(--tok-num); }
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-section,
+.hljs-name { color: var(--tok-fn); }
+
+.hljs-variable,
+.hljs-params,
+.hljs-subst { color: var(--fg); }
+
+.hljs-meta,
+.hljs-selector-class,
+.hljs-selector-id { color: var(--tok-meta); }
+
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 600; }
+
+/* ---------- 文章底部导航 ---------- */
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 44px;
+}
+
+.post-nav a {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: border-color .15s ease;
+}
+
+.post-nav a:hover { border-color: var(--muted); }
+
+.post-nav .label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.post-nav .name {
+  display: block;
+  font-size: 15px;
+  color: var(--fg);
+  line-height: 1.45;
+}
+
+.post-nav .next { text-align: right; }
+.post-nav .next:only-child { grid-column: 2; }
 
 /* ---------- 状态提示 ---------- */
 .notice {

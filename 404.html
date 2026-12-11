@@ -3,17 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>页面不存在 · Your Name</title>
-<link rel="stylesheet" href="assets/style.css">
+<title>页面不存在 · 龙鱼舞</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
 </head>
 <body>
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html">Your Name</a>
+    <a class="brand" href="/">龙鱼舞</a>
     <nav class="nav">
-      <a href="blog.html">文章</a>
-      <a href="about.html">关于</a>
+      <a href="/blog.html">文章</a>
+      <a href="/about.html">关于</a>
     </nav>
   </div>
 </header>
@@ -23,14 +27,14 @@
     <section class="hero">
       <h1>404</h1>
       <p class="lede">这个地址没有对应的页面。可能是链接写错了，也可能是我把它删了。</p>
-      <p class="lede"><a href="index.html" style="color:var(--accent)">回首页</a> · <a href="blog.html" style="color:var(--accent)">看文章</a></p>
+      <p class="lede"><a href="/" style="color:var(--accent)">回首页</a> · <a href="/blog.html" style="color:var(--accent)">看文章</a></p>
     </section>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
-    <span>© 2026 Your Name</span>
+    <span>© 2026 龙鱼舞</span>
   </div>
 </footer>
 

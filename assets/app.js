@@ -145,6 +145,32 @@
   }
 
   /* ---------------- 文章页 ---------------- */
+  function buildPostNav(posts, slug) {
+    var box = document.getElementById('post-nav');
+    if (!box || !posts.length) return;
+
+    var index = -1;
+    for (var i = 0; i < posts.length; i++) {
+      if (posts[i].slug === slug) { index = i; break; }
+    }
+    if (index < 0) return;
+
+    var newer = index > 0 ? posts[index - 1] : null;
+    var older = index < posts.length - 1 ? posts[index + 1] : null;
+
+    function make(post, label, cls) {
+      var a = document.createElement('a');
+      a.href = postHref(post.slug);
+      a.className = cls;
+      a.appendChild(el('span', 'label', label));
+      a.appendChild(el('span', 'name', post.title));
+      return a;
+    }
+
+    if (newer) box.appendChild(make(newer, '← 更新的一篇', 'prev'));
+    if (older) box.appendChild(make(older, '更早的一篇 →', 'next'));
+  }
+
   var articleBody = document.getElementById('article-body');
   if (articleBody) {
     var slug = new URLSearchParams(location.search).get('p');
@@ -199,7 +225,15 @@
           firstHeading.remove();
         }
 
-        document.title = (titleBox ? titleBox.textContent : '文章') + ' · Your Name';
+        document.title = (titleBox ? titleBox.textContent : '文章') + ' · 龙鱼舞';
+
+        if (window.hljs) {
+          Array.prototype.forEach.call(articleBody.querySelectorAll('pre code'), function (block) {
+            try { window.hljs.highlightElement(block); } catch (e) {}
+          });
+        }
+
+        buildPostNav(results[1] || [], slug);
       }).catch(function () {
         fail('文章加载失败。请检查 posts/' + slug + '.md 是否存在。');
       });
