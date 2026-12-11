@@ -370,7 +370,7 @@
           firstHeading.remove();
         }
 
-        document.title = (titleBox ? titleBox.textContent : '文章') + ' · 龙鱼舞';
+        document.title = (titleBox ? titleBox.textContent : '文章') + ' · Yulong Wu';
 
         if (window.hljs) {
           Array.prototype.forEach.call(articleBody.querySelectorAll('pre code'), function (block) {
