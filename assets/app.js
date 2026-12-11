@@ -49,11 +49,25 @@
     return String(iso);
   }
 
+  function fetchRetry(url, tries) {
+    var left = tries || 3;
+    function attempt() {
+      return fetch(url, { cache: 'no-cache' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res;
+      }).catch(function (err) {
+        if (left <= 1) throw err;
+        left -= 1;
+        return new Promise(function (resolve) {
+          setTimeout(resolve, (tries - left) * 500);
+        }).then(attempt);
+      });
+    }
+    return attempt();
+  }
+
   function loadJSON(url) {
-    return fetch(url, { cache: 'no-cache' }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    });
+    return fetchRetry(url).then(function (res) { return res.json(); });
   }
 
   function loadPosts() {
@@ -333,12 +347,11 @@
       if (titleBox) titleBox.textContent = '文章不存在';
     } else {
       Promise.all([
-        fetch('posts/' + slug + '.md', { cache: 'no-cache' }),
+        fetchRetry('posts/' + slug + '.md'),
         loadPosts().catch(function () { return []; })
       ]).then(function (results) {
         var res = results[0];
         var meta = (results[1] || []).filter(function (p) { return p.slug === slug; })[0];
-        if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.text().then(function (text) {
           return { text: text, meta: meta };
         });
