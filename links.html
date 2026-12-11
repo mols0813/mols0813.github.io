@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导航 · 龙鱼舞</title>
+<meta name="description" content="常去的网站和工具。">
+<meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1417" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">龙鱼舞</a>
+    <nav class="nav">
+      <a href="blog.html">文章</a>
+      <a href="links.html" aria-current="page">导航</a>
+      <a href="about.html">关于</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 5 5M19 19l-1.5-1.5M17.5 6.5 19 5M5 19l1.5-1.5"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" style="padding-bottom:0">
+      <h1 style="font-size:1.9rem">导航</h1>
+      <p class="lede">常去的网站和工具。想加链接？编辑 links.html 里的 nav-data 就行。</p>
+    </section>
+
+    <section class="section">
+      <div id="nav-groups"></div>
+    </section>
+  </div>
+</main>
+
+<!-- 导航数据：按分组添加，name = 名称，url = 链接，desc = 一句话说明 -->
+<script id="nav-data" type="application/json">
+{
+  "groups": [
+    {
+      "name": "常用",
+      "links": [
+        { "name": "GitHub", "url": "https://github.com", "desc": "代码托管" },
+        { "name": "Stack Overflow", "url": "https://stackoverflow.com", "desc": "编程问答" },
+        { "name": "Bilibili", "url": "https://www.bilibili.com", "desc": "学习视频" },
+        { "name": "网易云音乐", "url": "https://music.163.com", "desc": "写代码的背景音" }
+      ]
+    },
+    {
+      "name": "嵌入式",
+      "links": [
+        { "name": "ARM Developer", "url": "https://developer.arm.com", "desc": "ARM 文档与工具" },
+        { "name": "ST 官网", "url": "https://www.st.com/content/st_com/zh.html", "desc": "STM32 资料下载" },
+        { "name": "RT-Thread", "url": "https://www.rt-thread.org", "desc": "国产 RTOS" },
+        { "name": "EEWorld", "url": "https://bbs.eeworld.com.cn", "desc": "电子工程论坛" }
+      ]
+    },
+    {
+      "name": "学习文档",
+      "links": [
+        { "name": "MDN Web Docs", "url": "https://developer.mozilla.org/zh-CN/", "desc": "Web 技术文档" },
+        { "name": "Microsoft Learn", "url": "https://learn.microsoft.com/zh-cn/", "desc": "微软技术文档" },
+        { "name": "现代 JavaScript 教程", "url": "https://zh.javascript.info", "desc": "JS 系统入门" },
+        { "name": "阮一峰的网络日志", "url": "https://www.ruanyifeng.com/blog/", "desc": "科技爱好者周刊" }
+      ]
+    },
+    {
+      "name": "在线工具",
+      "links": [
+        { "name": "Excalidraw", "url": "https://excalidraw.com", "desc": "手绘风示意图" },
+        { "name": "RegExr", "url": "https://regexr.com", "desc": "正则表达式调试" },
+        { "name": "Can I Use", "url": "https://caniuse.com", "desc": "浏览器兼容查询" },
+        { "name": "TinyPNG", "url": "https://tinypng.com", "desc": "图片压缩" }
+      ]
+    }
+  ]
+}
+</script>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 龙鱼舞</span>
+    <span>
+      <a href="https://github.com/mols0813" target="_blank" rel="noopener">GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="mailto:wuyulong0813@163.com">Email</a>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

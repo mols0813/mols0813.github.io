@@ -234,9 +234,123 @@
         }
 
         buildPostNav(results[1] || [], slug);
+        buildToc();
       }).catch(function () {
         fail('文章加载失败。请检查 posts/' + slug + '.md 是否存在。');
       });
+    }
+  }
+  /* ---------------- 文章目录（TOC） ---------------- */
+  var tocBox = document.getElementById('toc');
+
+  function buildToc() {
+    if (!tocBox || !articleBody) return;
+    var headings = articleBody.querySelectorAll('h2, h3');
+    if (headings.length < 2) return;
+    var body = document.getElementById('toc-body');
+    if (!body) return;
+
+    var used = {};
+    var frag = document.createDocumentFragment();
+    Array.prototype.forEach.call(headings, function (h, i) {
+      if (!h.id) {
+        var base = h.textContent.trim().replace(/\s+/g, '-').toLowerCase() || ('section-' + (i + 1));
+        var id = base;
+        var n = 2;
+        while (used[id]) { id = base + '-' + n; n++; }
+        h.id = id;
+      }
+      used[h.id] = true;
+      var a = el('a', 'toc-item toc-' + h.tagName.toLowerCase(), h.textContent);
+      a.href = '#' + h.id;
+      frag.appendChild(a);
+    });
+
+    body.innerHTML = '';
+    body.appendChild(frag);
+    tocBox.hidden = false;
+    setupTocSpy(headings);
+  }
+
+  function setupTocSpy(headings) {
+    if (!('IntersectionObserver' in window)) return;
+    var body = document.getElementById('toc-body');
+    var items = body ? body.querySelectorAll('.toc-item') : [];
+    if (!items.length) return;
+
+    var ratios = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        ratios[en.target.id] = en.isIntersecting ? en.intersectionRatio : 0;
+      });
+      var bestId = null;
+      var best = 0;
+      Object.keys(ratios).forEach(function (id) {
+        if (ratios[id] > best) { best = ratios[id]; bestId = id; }
+      });
+      if (!bestId) return;
+      Array.prototype.forEach.call(items, function (it) {
+        it.classList.toggle('active', it.getAttribute('href') === '#' + bestId);
+      });
+    }, { rootMargin: '-72px 0px -55% 0px', threshold: [0, 0.25, 0.5, 1] });
+
+    Array.prototype.forEach.call(headings, function (h) { io.observe(h); });
+  }
+
+  if (tocBox) {
+    var tocToggle = document.getElementById('toc-toggle');
+    if (tocToggle) {
+      tocToggle.addEventListener('click', function () {
+        var open = tocBox.classList.toggle('open');
+        tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    tocBox.addEventListener('click', function (e) {
+      var item = e.target.closest ? e.target.closest('.toc-item') : null;
+      if (item && window.matchMedia('(max-width: 1080px)').matches) {
+        tocBox.classList.remove('open');
+        var t = document.getElementById('toc-toggle');
+        if (t) t.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  /* ---------------- 导航页渲染 ---------------- */
+  var navGroupsBox = document.getElementById('nav-groups');
+  if (navGroupsBox) {
+    try {
+      var dataNode = document.getElementById('nav-data');
+      var navData = JSON.parse((dataNode && dataNode.textContent) || '{}');
+      var groups = Array.isArray(navData.groups) ? navData.groups : [];
+
+      if (!groups.length) {
+        navGroupsBox.appendChild(el('p', 'empty', '还没有添加任何链接。'));
+      } else {
+        var navFrag = document.createDocumentFragment();
+        groups.forEach(function (group) {
+          if (!group || !Array.isArray(group.links) || !group.links.length) return;
+          navFrag.appendChild(el('p', 'year-label', group.name || '链接'));
+          var ul = el('ul', 'nav-cards');
+          group.links.forEach(function (link) {
+            if (!link || !link.url) return;
+            var a = el('a', 'nav-card');
+            a.href = link.url;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.appendChild(el('span', 'nav-card-name', link.name || link.url));
+            if (link.desc) a.appendChild(el('span', 'nav-card-desc', link.desc));
+            var li = document.createElement('li');
+            li.appendChild(a);
+            ul.appendChild(li);
+          });
+          navFrag.appendChild(ul);
+        });
+        navGroupsBox.innerHTML = '';
+        navGroupsBox.appendChild(navFrag);
+      }
+    } catch (e) {
+      navGroupsBox.innerHTML = '';
+      navGroupsBox.appendChild(el('p', 'notice', '导航数据解析失败，请检查 links.html 里的 nav-data。'));
     }
   }
 })();
