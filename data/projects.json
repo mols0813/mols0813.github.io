@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "SensorHub",
+      "desc": "多传感器采集与融合框架，统一驱动接口，支持 I2C/SPI 设备即插即检。",
+      "stack": ["STM32", "C", "I2C/SPI"],
+      "status": "进行中",
+      "repo": "https://github.com/mols0813",
+      "featured": true
+    },
+    {
+      "name": "rtu-boot",
+      "desc": "面向仪表类设备的轻量 Bootloader，支持串口 IAP 升级与固件校验回滚。",
+      "stack": ["C", "Cortex-M0+", "IAP"],
+      "status": "已发布",
+      "repo": "https://github.com/mols0813",
+      "featured": true
+    },
+    {
+      "name": "can-probe",
+      "desc": "CAN 总线报文记录与分析小工具，配合逻辑分析仪定位总线异常。",
+      "stack": ["Python", "CAN", "工具"],
+      "status": "维护中",
+      "repo": "https://github.com/mols0813",
+      "featured": false
+    },
+    {
+      "name": "mcu-notes",
+      "desc": "本站知识库的原始笔记仓库，随开发随记，保持和站点同步。",
+      "stack": ["Markdown", "笔记"],
+      "status": "持续更新",
+      "repo": "https://github.com/mols0813",
+      "featured": false
+    }
+  ]
+}

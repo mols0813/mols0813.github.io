@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>关于 · 龙鱼舞</title>
-<meta name="description" content="关于 龙鱼舞。">
+<title>项目 · 龙鱼舞</title>
+<meta name="description" content="做过的嵌入式项目与工具。">
 <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1417" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -19,9 +19,11 @@
   <div class="wrap">
     <a class="brand" href="index.html">龙鱼舞</a>
     <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="projects.html" aria-current="page">项目</a>
+      <a href="knowledge.html">知识库</a>
       <a href="blog.html">文章</a>
       <a href="links.html">导航</a>
-      <a href="about.html" aria-current="page">关于</a>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 5 5M19 19l-1.5-1.5M17.5 6.5 19 5M5 19l1.5-1.5"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
@@ -33,24 +35,14 @@
 <main>
   <div class="wrap">
     <section class="hero" style="padding-bottom:0">
-      <h1 style="font-size:1.9rem">关于我</h1>
-      <p class="lede">嵌入式软件工程师。写代码让硬件按预期动起来，也把踩过的坑记在这里。</p>
+      <h1 style="font-size:1.9rem">项目</h1>
+      <p class="lede">做过的东西，按状态标注。想看代码点名称。</p>
     </section>
 
     <section class="section">
-      <h2 class="section-title">现在</h2>
-      <p>做嵌入式软件，日常围绕 MCU、外设驱动和系统时序展开。相比把功能堆出来，我更在意它跑一年之后还能不能查得动。</p>
-      <p>这个站是我的笔记本——写得比较笨，因为我相信「能让半年后的自己看懂」比「看起来专业」更有用。</p>
-    </section>
-
-    <section class="section">
-      <h2 class="section-title">这个站</h2>
-      <p>纯静态，没有后端，没有构建步骤。几个 HTML 文件加一个 Markdown 渲染器，托管在 GitHub Pages 上。加一篇文章的成本是新建一个文件、改一行索引——短到不会让我因为麻烦而放弃写。</p>
-    </section>
-
-    <section class="section">
-      <h2 class="section-title">联系</h2>
-      <p>想聊技术、硬件选型或者别的，直接发邮件最快：<a href="mailto:wuyulong0813@163.com">wuyulong0813@163.com</a></p>
+      <div id="projects-list">
+        <p class="empty">加载中…</p>
+      </div>
     </section>
   </div>
 </main>

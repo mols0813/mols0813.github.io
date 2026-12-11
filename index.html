@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>龙鱼舞 · 个人主页</title>
-<meta name="description" content="龙鱼舞 的个人主页与博客，记录技术笔记、读书和一些没想清楚的问题。">
+<meta name="description" content="龙鱼舞 的个人主页：嵌入式工程师，记录项目、知识笔记与文章感悟。">
 <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1417" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="龙鱼舞 · 个人主页">
-<meta property="og:description" content="写后端和基础设施，记录技术笔记、读书和一些没想清楚的问题。">
+<meta property="og:description" content="嵌入式工程师，记录项目、知识笔记与文章感悟。">
 <meta property="og:url" content="https://mols0813.github.io/">
 <meta property="og:site_name" content="龙鱼舞">
 <meta name="twitter:card" content="summary">
@@ -25,9 +25,11 @@
   <div class="wrap">
     <a class="brand" href="index.html">龙鱼舞</a>
     <nav class="nav">
+      <a href="index.html" aria-current="page">首页</a>
+      <a href="projects.html">项目</a>
+      <a href="knowledge.html">知识库</a>
       <a href="blog.html">文章</a>
       <a href="links.html">导航</a>
-      <a href="about.html">关于</a>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 5 5M19 19l-1.5-1.5M17.5 6.5 19 5M5 19l1.5-1.5"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
@@ -42,13 +44,27 @@
       <div class="avatar">龙</div>
       <h1>你好，我是龙鱼舞</h1>
       <p class="lede">嵌入式软件工程师。日常和 MCU、外设驱动、时序问题打交道。</p>
-      <p class="lede">这里放我读过的书、踩过的坑，以及一些还没想明白的问题。</p>
+      <p class="lede">这里放我在做的项目、踩过的坑，以及一些还没想明白的问题。</p>
       <div class="chips">
         <span class="chip">嵌入式 C</span>
         <span class="chip">RTOS</span>
         <span class="chip">ARM Cortex-M</span>
         <span class="chip">通信协议</span>
         <span class="chip">硬件调试</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">现在</h2>
+      <p class="prose-p">做嵌入式软件，日常围绕 MCU、外设驱动和系统时序展开。相比把功能堆出来，我更在意它跑一年之后还能不能查得动。</p>
+      <p class="prose-p">这个站是我的笔记本——写得比较笨，因为我相信「能让半年后的自己看懂」比「看起来专业」更有用。</p>
+      <p class="prose-p">想聊技术、硬件选型或者别的，直接发邮件最快：<a class="inline-link" href="mailto:wuyulong0813@163.com">wuyulong0813@163.com</a></p>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title"><a class="more" href="projects.html">全部项目 →</a>在做 / 做过的</h2>
+      <div id="featured-projects">
+        <p class="empty">加载中…</p>
       </div>
     </section>
 

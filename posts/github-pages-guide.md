@@ -6,14 +6,19 @@
 
 ```text
 .
-├── index.html          首页
-├── blog.html           文章列表
+├── index.html          首页（介绍 + 精选项目 + 最近文章）
+├── projects.html       项目列表
+├── knowledge.html      知识库（技能栈 + 知识条目检索）
+├── blog.html           文章列表（标签筛选）
 ├── post.html           文章模板（读 ?p=slug 渲染）
-├── about.html          关于
+├── links.html          导航页
 ├── 404.html            自定义 404
 ├── assets/
 │   ├── style.css       全部样式
 │   └── app.js          列表加载 + Markdown 渲染 + 主题切换
+├── data/
+│   ├── projects.json   项目数据
+│   └── knowledge.json  技能栈与知识条目
 └── posts/
     ├── posts.json      文章索引
     └── hello-world.md  正文
