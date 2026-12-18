@@ -1,0 +1,7 @@
+# 批处理文件必须使用 CRLF 换行，否则 Windows cmd 解析会出错
+*.bat text eol=crlf
+*.md text
+*.html text
+*.css text
+*.js text
+*.json text
