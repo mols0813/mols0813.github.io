@@ -204,15 +204,6 @@
       ],
       "summary": "抓不到问题时的触发与采样技巧。",
       "body": "偶发毛刺用峰值检测或脉宽触发；上升沿慢先查探头地线是否过长。单次信号提前布好单次触发，别等事发再开。多通道对齐用同一触发源，时间差才有意义。"
-    },
-    {
-      "title": "Git密钥配置&指令清单",
-      "tags": [
-        "项目管理",
-        "Git"
-      ],
-      "summary": "",
-      "body": "密钥配置：\n        1、生成 ED25519 密钥：ssh-keygen -t ed25519 -C \"wuyulong@theseustech.cn\"\n        2、查看公钥内容：cat ~/.ssh/id_ed25519.pub\n        3、测试 SSH 连接到 Git 服务器：ssh -T git@192.168.1.206\n指令清单：\n\t1. 设置用户名 git config --global user.name \"wuyulong\"\n\t2. 设置邮箱 git config --global user.email \"wuyulong@theseustech.cn\"\n\t3. 检查账户配置 git config --global --list\n\n\t4. 进入git clone项目的根目录下 git clone https://github.com/user/project.git\n\t5. 查看当前项目所有分支（远程和本地）：  git branch -a\n\t6. 切换分支 git checkout release-v1.8.1\n\t7. 删除分支  git branch -D release-v1.8.1\n\t8. 添加提交的文件至暂存区 git add src/core/pattern_burner.py\n\t9. 提交并记录 git commit -m \"重新提交初版，已验证功能：连接；dlp补光；二次曝光；3D重建\"\n\t10. 重新提交并记录git commit --amend -m \"feat: Initial commit\"\n\t11. 推送到远程分支 git push origin release-v1.1.4\n                          git push origin HEAD:master(main)"
     }
   ]
 }

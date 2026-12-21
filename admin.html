@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>内容编辑台 · 本地专用</title>
+<title>内容管理 · Jade Wu</title>
 <style>
 :root {
   --bg: #fafaf7; --bg-soft: #eef1f2; --fg: #1f2429; --muted: #6e747d;
@@ -16,11 +16,21 @@
 }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
-.wrap { max-width: 980px; margin: 0 auto; padding: 24px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px; }
 h1 { font-size: 1.4rem; margin: 0; }
 .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:20px; flex-wrap:wrap; }
-.conn { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.conn { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:3px; }
 .conn b { color: var(--accent); }
+.top-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.top-actions a { text-decoration:none; }
+.publish-card { background:var(--bg-soft); }
+.publish-row { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+.publish-row .field { flex:1 1 280px; margin:0; }
+.publish-status { margin:10px 0 0; }
+.publish-result { margin-top:12px; }
+.publish-result pre { white-space:pre-wrap; word-break:break-word; max-height:260px; overflow:auto; padding:12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); font:12.5px/1.6 ui-monospace,Consolas,monospace; }
+.status-ok { color:var(--accent); }
+.status-error { color:var(--danger); }
 .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
 .tabs button { padding:7px 16px; border:1px solid var(--border); background:transparent; color:var(--muted); border-radius:999px; cursor:pointer; font-size:14px; }
 .tabs button.active { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
@@ -62,22 +72,40 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
 <body>
 <div class="wrap">
   <div class="topbar">
-    <h1>内容编辑台</h1>
-    <div class="conn" id="conn-status">
-      <span id="conn-text">未连接站点文件夹</span>
-      <button class="btn" id="btn-connect">选择站点文件夹</button>
+    <div>
+      <h1>内容管理</h1>
+      <div class="conn"><span id="conn-text">正在连接本地服务…</span></div>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="index.html" target="_blank" rel="noopener">预览网站</a>
+      <a class="btn" href="https://mols0813.github.io/" target="_blank" rel="noopener">线上网站</a>
     </div>
   </div>
 
   <details class="help">
-    <summary>使用说明（第一次用先看这个）</summary>
+    <summary>使用说明</summary>
     <div>
-      <p>1. 点右上角「选择站点文件夹」，选中这个项目文件夹（含 <code>index.html</code> 的那个）。浏览器会问是否允许修改——点允许。</p>
-      <p>2. 在下面各个标签页里增删改内容，点「保存」会<strong>直接写入本地文件</strong>。</p>
-      <p>3. 改完后运行 <code>publish.bat</code>（或编辑内容.bat 所在目录下的发布脚本），自动提交并发布上线。</p>
-      <p>注意：编辑台必须在本地服务器下打开（编辑内容.bat 已经帮你做好了），直接双击 html 文件是连不了文件夹的。</p>
+      <p>1. 双击 <code>编辑内容.bat</code>，本页会自动打开，不需要再选择站点文件夹。</p>
+      <p>2. 在文章、项目、知识库和导航链接中点击「编辑」，改完后点各编辑器里的「保存」。</p>
+      <p>3. 所有修改保存后，在下面填写一句更新说明，点「提交并发布」即可上线。</p>
+      <p>注意：只有本机启动的编辑服务才能修改和发布；GitHub Pages 上的公开页面只能浏览。</p>
     </div>
   </details>
+
+  <div class="card publish-card">
+    <div class="publish-row">
+      <div class="field">
+        <label for="publish-message">本次更新说明（留空则使用「更新站点内容」）</label>
+        <input type="text" id="publish-message" maxlength="200" placeholder="例如：新增一篇 FreeRTOS 笔记">
+      </div>
+      <button class="btn primary" id="btn-publish" disabled>提交并发布</button>
+    </div>
+    <p class="muted publish-status" id="git-status">正在检查本地改动…</p>
+    <div class="publish-result hidden" id="publish-result">
+      <p class="muted" id="publish-message-result"></p>
+      <pre class="hidden" id="publish-log"></pre>
+    </div>
+  </div>
 
   <div class="tabs" id="tabs">
     <button data-tab="posts" class="active">文章</button>
@@ -87,9 +115,9 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
   </div>
 
   <div id="gate" class="card big-connect">
-    <h2>先选择站点文件夹</h2>
-    <p>编辑台通过浏览器直接读写本地文件，需要你授权一次。</p>
-    <button class="btn primary" id="btn-connect-big">选择站点文件夹</button>
+    <h2>连接本地内容服务后即可编辑</h2>
+    <p id="gate-message">如果本页没有自动连接，请双击项目里的「编辑内容.bat」，再使用自动打开的地址。</p>
+    <button class="btn primary" id="btn-retry">重新连接</button>
   </div>
 
   <!-- ========== 文章 ========== -->
@@ -207,7 +235,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const csv = s => String(s || '').split(/[,，]/).map(x => x.trim()).filter(Boolean);
 
-let root = null;
+let online = false;
+let publishing = false;
 let editing = { postSlug: null, projectIdx: -1, skillIdx: -1, entryIdx: -1 };
 let kbData = null;
 let linksData = null;
@@ -217,97 +246,78 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-/* ---------- 文件夹连接（句柄存 IndexedDB，刷新后可一键恢复） ---------- */
-function idb() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open('admin-editor', 1);
-    req.onupgradeneeded = () => req.result.createObjectStore('kv');
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-async function idbSet(key, val) {
-  const db = await idb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('kv', 'readwrite');
-    tx.objectStore('kv').put(val, key);
-    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
-  });
-}
-async function idbGet(key) {
-  const db = await idb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('kv', 'readonly');
-    const req = tx.objectStore('kv').get(key);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-function setConnected(handle) {
-  root = handle;
-  $('#conn-text').innerHTML = '已连接：<b>' + esc(handle.name) + '</b>';
-  $('#gate').classList.add('hidden');
-  document.querySelectorAll('section').forEach(s => s.classList.remove('hidden'));
-  openTab($('.tabs button.active').dataset.tab);
-}
-
-async function tryRestore() {
-  try {
-    const handle = await idbGet('root');
-    if (!handle) return;
-    const perm = await handle.queryPermission({ mode: 'readwrite' });
-    if (perm === 'granted') { setConnected(handle); return; }
-    $('#conn-text').innerHTML = '上次的文件夹：<b>' + esc(handle.name) + '</b>（需要重新授权）';
-    $('#btn-connect').textContent = '恢复连接';
-    window._restorable = handle;
-  } catch (e) {}
-}
-
-async function connect() {
-  if (!window.showDirectoryPicker) {
-    alert('你的浏览器不支持文件夹读写 API。请用较新版本的 Chrome / Edge，并通过 编辑内容.bat 打开本页。');
-    return;
+/* ---------- 本地服务与文件 API ---------- */
+async function api(path, options = {}) {
+  const opts = Object.assign({ cache: 'no-store' }, options);
+  opts.headers = Object.assign({}, options.headers);
+  if (opts.body) opts.headers['Content-Type'] = 'application/json';
+  const res = await fetch(path, opts);
+  let data;
+  try { data = await res.json(); }
+  catch (e) { throw new Error('本地服务没有返回有效数据（HTTP ' + res.status + '）'); }
+  if (!res.ok || !data.ok) {
+    const err = new Error(data.message || ('请求失败（HTTP ' + res.status + '）'));
+    err.data = data;
+    throw err;
   }
-  try {
-    let handle = window._restorable || null;
-    if (handle) {
-      const perm = await handle.requestPermission({ mode: 'readwrite' });
-      if (perm === 'granted') { await idbSet('root', handle); setConnected(handle); return; }
-      window._restorable = null;
-    }
-    handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-    await idbSet('root', handle);
-    setConnected(handle);
-  } catch (e) { /* 用户取消 */ }
+  return data;
 }
 
-/* ---------- 文件读写 ---------- */
-async function getSubDir(path) {
-  let dir = root;
-  const parts = path.split('/').filter(Boolean);
-  const name = parts.pop();
-  for (const p of parts) dir = await dir.getDirectoryHandle(p);
-  return { dir, name };
+function updatePublishButton() {
+  const btn = $('#btn-publish');
+  btn.disabled = !online || publishing;
+  btn.textContent = publishing ? '正在发布…' : '提交并发布';
 }
+
+function updateGitStatus(status) {
+  $('#conn-text').textContent = '本地服务已连接 · ' + status.branch + ' 分支';
+  const count = status.changeCount || 0;
+  const names = (status.changes || []).slice(0, 3).map(x => x.slice(3)).join('、');
+  $('#git-status').textContent = count
+    ? '有 ' + count + ' 个已保存改动待发布' + (names ? '：' + names + (count > 3 ? '…' : '') : '')
+    : '当前没有待发布的本地改动。';
+}
+
+async function refreshStatus() {
+  if (!online) return;
+  try { updateGitStatus(await api('/api/status')); }
+  catch (e) { /* 下次操作时会重新检查连接 */ }
+}
+
+async function checkBackend() {
+  $('#btn-retry').disabled = true;
+  try {
+    const status = await api('/api/status');
+    online = true;
+    updateGitStatus(status);
+    updatePublishButton();
+    $('#gate').classList.add('hidden');
+    openTab($('.tabs button.active').dataset.tab);
+  } catch (e) {
+    online = false;
+    updatePublishButton();
+    document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+    $('#gate').classList.remove('hidden');
+    $('#conn-text').textContent = '未连接本地服务';
+    $('#gate-message').textContent = '请双击项目里的「编辑内容.bat」，再使用自动打开的 http://127.0.0.1:8123/admin.html。当前错误：' + e.message;
+  } finally {
+    $('#btn-retry').disabled = false;
+  }
+}
+
 async function readF(path) {
-  const { dir, name } = await getSubDir(path);
-  const fh = await dir.getFileHandle(name);
-  return (await fh.getFile()).text();
+  return (await api('/api/file?path=' + encodeURIComponent(path))).content;
 }
 async function writeF(path, text) {
-  const { dir, name } = await getSubDir(path);
-  const fh = await dir.getFileHandle(name, { create: true });
-  const w = await fh.createWritable();
-  await w.write(text);
-  await w.close();
+  await api('/api/file', { method: 'PUT', body: JSON.stringify({ path, content: text }) });
+  await refreshStatus();
 }
 async function delF(path) {
-  const { dir, name } = await getSubDir(path);
-  await dir.removeEntry(name);
+  await api('/api/file?path=' + encodeURIComponent(path), { method: 'DELETE' });
+  await refreshStatus();
 }
 async function loadJSON(path) { return JSON.parse(await readF(path)); }
 
@@ -318,7 +328,7 @@ document.querySelectorAll('.tabs button').forEach(b => {
 function openTab(name) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   ['posts', 'projects', 'kb', 'links'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== name));
-  if (!root) return;
+  if (!online) return;
   if (name === 'posts') renderPosts();
   if (name === 'projects') renderProjects();
   if (name === 'kb') renderKb();
@@ -698,10 +708,59 @@ $('#btn-save-links').addEventListener('click', async () => {
   renderLinks();
 });
 
+/* ---------- 发布 ---------- */
+async function publishSite() {
+  if (!online || publishing) return;
+  if (document.querySelector('.card[id$="-editor"]:not(.hidden)')) {
+    alert('请先保存或取消当前编辑，再发布。');
+    return;
+  }
+  publishing = true;
+  updatePublishButton();
+  $('#publish-result').classList.remove('hidden');
+  $('#publish-message-result').textContent = '正在提交并推送到 GitHub，请不要关闭本地服务…';
+  $('#publish-message-result').className = 'muted';
+  $('#publish-log').classList.add('hidden');
+  try {
+    const data = await api('/api/publish', {
+      method: 'POST',
+      body: JSON.stringify({ message: $('#publish-message').value.trim() })
+    });
+    $('#publish-message-result').textContent = data.message;
+    $('#publish-message-result').className = 'muted status-ok';
+    if (data.log) {
+      $('#publish-log').textContent = data.log;
+      $('#publish-log').classList.remove('hidden');
+    }
+    if (data.published) {
+      $('#publish-message').value = '';
+      toast('已提交并推送，网站稍后更新');
+    } else {
+      toast('没有待发布的改动');
+    }
+  } catch (e) {
+    const data = e.data || {};
+    $('#publish-message-result').textContent = data.message || e.message;
+    $('#publish-message-result').className = 'muted status-error';
+    if (data.log) {
+      $('#publish-log').textContent = data.log;
+      $('#publish-log').classList.remove('hidden');
+    }
+    toast('发布未完成，请查看页面提示');
+  } finally {
+    publishing = false;
+    updatePublishButton();
+    refreshStatus();
+  }
+}
+
 /* ---------- 启动 ---------- */
-$('#btn-connect').addEventListener('click', connect);
-$('#btn-connect-big').addEventListener('click', connect);
-tryRestore();
+$('#btn-retry').addEventListener('click', checkBackend);
+$('#btn-publish').addEventListener('click', publishSite);
+$('#publish-message').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !$('#btn-publish').disabled) publishSite();
+});
+checkBackend();
 </script>
 </body>
 </html>
