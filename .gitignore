@@ -1,4 +1,5 @@
 .workbuddy/
+.trae-html-share-packages/
 .DS_Store
 Thumbs.db
 desktop.ini
