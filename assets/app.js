@@ -447,9 +447,69 @@
   /* ---------------- 知识库页 ---------------- */
   var skillsBox = document.getElementById('skills-list');
   var kbBox = document.getElementById('kb-list');
-  if (skillsBox || kbBox) {
+  var roadmapBox = document.getElementById('roadmap-list');
+  if (skillsBox || kbBox || roadmapBox) {
+    var statusInfo = {
+      solid:    { label: '已掌握', cls: 'st-solid' },
+      learning: { label: '在学',   cls: 'st-learning' },
+      todo:     { label: '待补',   cls: 'st-todo' }
+    };
+
+    function loadRoadmap() {
+      if (!roadmapBox) return Promise.resolve();
+      return loadJSON('data/roadmap.json').then(function (rm) {
+        roadmapBox.innerHTML = '';
+
+        /* JD 对照表 */
+        if (rm.guiding && rm.guiding.length) {
+          var guide = el('div', 'guide-table-wrap');
+          var gtable = el('table', 'guide-table');
+          var ghead = el('thead');
+          var ghr = el('tr');
+          ['岗位要求', '我的现状', '状态'].forEach(function (h) { ghr.appendChild(el('th', null, h)); });
+          ghead.appendChild(ghr);
+          gtable.appendChild(ghead);
+          var gbody = el('tbody');
+          rm.guiding.forEach(function (g) {
+            var tr = el('tr');
+            tr.appendChild(el('td', null, g.jd));
+            tr.appendChild(el('td', null, g.mine));
+            var st = statusInfo[g.status] || statusInfo.todo;
+            tr.appendChild(el('td', st.cls, st.label));
+            gbody.appendChild(tr);
+          });
+          gtable.appendChild(gbody);
+          guide.appendChild(gtable);
+          roadmapBox.appendChild(guide);
+        }
+
+        /* 阶段计划 */
+        (rm.phases || []).forEach(function (phase) {
+          roadmapBox.appendChild(el('p', 'year-label', phase.name));
+          var ul = el('ul', 'plan-list');
+          (phase.items || []).forEach(function (item) {
+            var li = el('li', 'plan-item' + (item.done ? ' done' : ''));
+            var box = el('span', 'plan-check', item.done ? '✓' : '');
+            li.appendChild(box);
+            li.appendChild(el('span', 'plan-text', item.text));
+            ul.appendChild(li);
+          });
+          roadmapBox.appendChild(ul);
+        });
+
+        if (rm.goal) {
+          var note = el('p', 'notice', rm.goal);
+          roadmapBox.insertBefore(note, roadmapBox.firstChild);
+        }
+      }).catch(function () {
+        showNotice(roadmapBox, '路线图数据加载失败。');
+      });
+    }
+
+    loadRoadmap();
+
     loadJSON('data/knowledge.json').then(function (data) {
-      /* 技能栈：按标签分组 */
+      /* 技能栈：按标签分组，带掌握状态 */
       if (skillsBox) {
         var groups = {};
         (data.skills || []).forEach(function (s) {
@@ -464,6 +524,8 @@
             var li = el('li', 'skill');
             var head = el('div', 'skill-head');
             head.appendChild(el('span', 'skill-name', s.name));
+            var st = statusInfo[(s.tags && s.tags[1]) || ''] || statusInfo.solid;
+            head.appendChild(el('span', 'skill-status ' + st.cls, st.label));
             if (s.note) head.appendChild(el('span', 'skill-note', s.note));
             li.appendChild(head);
             var bar = el('div', 'skill-bar');
@@ -512,8 +574,11 @@
             li.className = 'kb-card';
             var head = el('div', 'kb-card-head');
             head.appendChild(el('span', 'kb-card-title', en.title));
+            var st = statusInfo[(en.tags && en.tags[0]) || ''] || null;
+            if (st) head.appendChild(el('span', 'kb-card-status ' + st.cls, st.label));
             if (en.tags && en.tags.length) {
-              head.appendChild(el('span', 'kb-card-tags', en.tags.join(' · ')));
+              var tagText = (st ? en.tags.slice(1) : en.tags).join(' · ');
+              if (tagText) head.appendChild(el('span', 'kb-card-tags', tagText));
             }
             li.appendChild(head);
             li.appendChild(el('p', 'kb-card-body', en.body || en.summary || ''));
@@ -538,7 +603,8 @@
           var seen = [];
           entries.forEach(function (en) {
             (en.tags || []).forEach(function (t) {
-              if (seen.indexOf(t) < 0) seen.push(t);
+              if (statusInfo[t] || seen.indexOf(t) >= 0) return;
+              seen.push(t);
             });
           });
           seen.sort();

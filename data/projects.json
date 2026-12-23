@@ -1,36 +1,39 @@
 {
   "projects": [
     {
-      "name": "SensorHub",
-      "desc": "多传感器采集与融合框架，统一驱动接口，支持 I2C/SPI 设备即插即检。",
-      "stack": ["STM32", "C", "I2C/SPI"],
+      "name": "激光装备线性编码器（FPGA+ARM 异构）",
+      "desc": "GD32(ARM)+高云FPGA 异构架构：FPGA 产生正交激励并采集，ARM 完成滑动滤波、CORDIC 解算，SPI 内部通信，ABZ 协议输出位置反馈，精度 ±2μm，已量产。本人负责方案选型、电路设计、多层 PCB、固件与信号链全流程。",
+      "stack": ["GD32", "高云 FPGA", "SPI", "CORDIC", "ABZ", "PCB"],
+      "status": "已量产",
+      "featured": true
+    },
+    {
+      "name": "光栅/激光干涉仪自动测试台",
+      "desc": "面向计量校准的自动化测试系统：GD32 正交译码触发采集，Renishaw 光栅数据卡线性插值补偿，误差写入 Flash 按索引查表回传；Qt5 上位机完成基准同步、动态采集与绘图保存，已投产使用。",
+      "stack": ["GD32", "Qt5", "线性插值", "Flash 查表", "串口"],
+      "status": "已投产",
+      "featured": true
+    },
+    {
+      "name": "多圈低功耗圆编码器",
+      "desc": "128 型多圈方案：霍尔阵列整圈正交摆放，STM32L011 在 STOP 模式（19μA）下外部中断计数 + 定时器自唤醒，与 FPGA SPI 通信输出多圈信息，23bit BiSS-C 协议输出。",
+      "stack": ["STM32L0", "低功耗", "19μA", "BiSS-C", "FPGA"],
+      "status": "已结项",
+      "featured": true
+    },
+    {
+      "name": "一体化/轴嵌式编码器硬件与调试",
+      "desc": "117 型传感线圈与处理电路一体化六层高速 PCB 设计；合作项目同环双编码器 PCB；66 型轴嵌式编码器程序调试（先楫 HPM5331 RISC-V 主控，高响应高稳定）。",
+      "stack": ["六层 PCB", "HPM5331", "RISC-V", "高速布线"],
       "status": "进行中",
-      "repo": "https://github.com/mols0813",
-      "featured": true
-    },
-    {
-      "name": "rtu-boot",
-      "desc": "面向仪表类设备的轻量 Bootloader，支持串口 IAP 升级与固件校验回滚。",
-      "stack": ["C", "Cortex-M0+", "IAP"],
-      "status": "已发布",
-      "repo": "https://github.com/mols0813",
-      "featured": true
-    },
-    {
-      "name": "can-probe",
-      "desc": "CAN 总线报文记录与分析小工具，配合逻辑分析仪定位总线异常。",
-      "stack": ["Python", "CAN", "工具"],
-      "status": "维护中",
-      "repo": "https://github.com/mols0813",
       "featured": false
     },
     {
-      "name": "mcu-notes",
-      "desc": "本站知识库的原始笔记仓库，随开发随记，保持和站点同步。",
-      "stack": ["Markdown", "笔记"],
-      "status": "持续更新",
-      "repo": "https://github.com/mols0813",
-      "featured": false
+      "name": "RK3588 嵌入式 Linux 实战（学习线）",
+      "desc": "主攻目标岗位缺口：Rockchip 启动链（BootROM→SPL→U-Boot→kernel）、Buildroot 裁剪根文件系统、设备树与 overlay、把 MCU 传感器驱动重写为 Linux platform driver、PCIe/DDR 概念收口。",
+      "stack": ["RK3588", "U-Boot", "设备树", "驱动", "Buildroot"],
+      "status": "进行中",
+      "featured": true
     }
   ]
 }

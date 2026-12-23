@@ -1,209 +1,98 @@
 {
   "skills": [
-    {
-      "name": "C",
-      "level": 5,
-      "tags": [
-        "语言"
-      ],
-      "note": "日常主力，熟悉位操作、内存对齐与 volatile 语义"
-    },
-    {
-      "name": "C++",
-      "level": 3,
-      "tags": [
-        "语言"
-      ],
-      "note": "能写，主要用于上位机小工具"
-    },
-    {
-      "name": "Python",
-      "level": 3,
-      "tags": [
-        "语言"
-      ],
-      "note": "脚本、数据分析与调试辅助"
-    },
-    {
-      "name": "ARM Cortex-M",
-      "level": 5,
-      "tags": [
-        "架构"
-      ],
-      "note": "M0/M3/M4 内核，NVIC、中断向量与启动流程"
-    },
-    {
-      "name": "STM32",
-      "level": 5,
-      "tags": [
-        "平台"
-      ],
-      "note": "F1/F4/L 系列，时钟树、DMA、低功耗"
-    },
-    {
-      "name": "ESP32",
-      "level": 4,
-      "tags": [
-        "平台"
-      ],
-      "note": "WiFi/蓝牙联网方案"
-    },
-    {
-      "name": "FreeRTOS",
-      "level": 4,
-      "tags": [
-        "RTOS"
-      ],
-      "note": "任务调度、队列与优先级设计"
-    },
-    {
-      "name": "RT-Thread",
-      "level": 4,
-      "tags": [
-        "RTOS"
-      ],
-      "note": "设备驱动框架与 FinSH"
-    },
-    {
-      "name": "UART / I2C / SPI",
-      "level": 5,
-      "tags": [
-        "协议"
-      ],
-      "note": "驱动编写与示波器抓波形调试"
-    },
-    {
-      "name": "CAN",
-      "level": 4,
-      "tags": [
-        "协议"
-      ],
-      "note": "报文过滤、总线错误定位"
-    },
-    {
-      "name": "Keil MDK",
-      "level": 4,
-      "tags": [
-        "工具链"
-      ],
-      "note": "工程配置、Map 文件分析"
-    },
-    {
-      "name": "GCC / CMake",
-      "level": 3,
-      "tags": [
-        "工具链"
-      ],
-      "note": "交叉编译与构建脚本"
-    },
-    {
-      "name": "Git",
-      "level": 4,
-      "tags": [
-        "工具链"
-      ],
-      "note": "分支管理与团队协作"
-    },
-    {
-      "name": "示波器 / 逻辑分析仪",
-      "level": 4,
-      "tags": [
-        "调试"
-      ],
-      "note": "信号完整性初查、时序验证"
-    }
+    { "name": "C / 嵌入式 C", "level": 5, "tags": ["语言", "solid"], "note": "固件主力：位操作、中断安全、内存与外设寄存器级编程" },
+    { "name": "C++ / Qt 上位机", "level": 4, "tags": ["语言", "solid"], "note": "Qt5 串口/绘图/采集界面，已有投产软件" },
+    { "name": "VHDL", "level": 3, "tags": ["语言", "solid"], "note": "高云 FPGA IP 核应用：时钟、除法器、RAM/FLASH/FIFO" },
+    { "name": "GD32 (ARM)", "level": 5, "tags": ["平台", "solid"], "note": "ADC/TIM/UART/SPI 全外设，量产项目主控" },
+    { "name": "STM32 (L/F 系列)", "level": 5, "tags": ["平台", "solid"], "note": "低功耗 19μA 实绩、CubeMX 工具链" },
+    { "name": "先楫 HPM5331 (RISC-V)", "level": 3, "tags": ["平台", "solid"], "note": "轴嵌式编码器程序调试，高响应场景" },
+    { "name": "高云 GW1N FPGA", "level": 4, "tags": ["平台", "solid"], "note": "Gowin 工具链，与 ARM 协同的采集/计数设计" },
+    { "name": "RK3588 / 嵌入式 Linux", "level": 2, "tags": ["平台", "learning"], "note": "目标岗位核心缺口：启动链/内核/驱动系统学习中" },
+    { "name": "Zynq (PS/PL)", "level": 1, "tags": ["平台", "todo"], "note": "概念迁移自分立异构方案，需 AXI 与 FSBL 实操" },
+    { "name": "UART / SPI / ABZ / BiSS-C", "level": 5, "tags": ["协议", "solid"], "note": "量产协议实做：23bit BiSS-C、ABZ 位置反馈、FPGA-ARM SPI" },
+    { "name": "I2C / USB", "level": 3, "tags": ["协议", "learning"], "note": "I2C 有基础，需在 Linux 侧补驱动与调试手段" },
+    { "name": "PCIe", "level": 1, "tags": ["协议", "todo"], "note": "目标岗位要求：枚举/LTSSM/dmesg 排查路径待建" },
+    { "name": "DDR 控制器", "level": 1, "tags": ["协议", "todo"], "note": "目标岗位要求：初始化流程与时序参数概念待补" },
+    { "name": "U-Boot / Kernel / 设备树", "level": 2, "tags": ["Linux", "learning"], "note": "做过移植/设备树修改/根文件系统，正在 RK3588 系统化补强" },
+    { "name": "Linux 驱动开发", "level": 2, "tags": ["Linux", "learning"], "note": "LCD 驱动经验；下一步 platform driver 实做" },
+    { "name": "Buildroot / 根文件系统", "level": 2, "tags": ["Linux", "learning"], "note": "做过根文件系统制作，Buildroot 体系化使用中" },
+    { "name": "Altium / 多层 PCB", "level": 4, "tags": ["硬件", "solid"], "note": "六层高速板、电源/MOS 驱动、BOM 与 SMT 流程" },
+    { "name": "仪器调试", "level": 5, "tags": ["硬件", "solid"], "note": "示波器/逻辑分析仪/信号发生器/交流电桥，故障定位经验丰富" },
+    { "name": "测量信号链", "level": 5, "tags": ["领域", "solid"], "note": "激励→采集→滤波→解算→插值补偿→查表校准 全链路" },
+    { "name": "芯片测试 (ATE)", "level": 1, "tags": ["领域", "todo"], "note": "目标行业语境：CP/FT、vector、机台软件角色待补" }
   ],
   "entries": [
     {
-      "title": "中断服务函数编写要点",
-      "tags": [
-        "中断",
-        "C"
-      ],
-      "summary": "ISR 里该做什么、不该做什么，以及为什么。",
-      "body": "保持短小：只做取数据、置标志，处理逻辑留给主循环或任务。不要调用不可重入的 printf/malloc。共享变量加 volatile，多字节数据用关中断或双缓冲保护。",
-      "link": "post:isr-notes"
+      "title": "正交编码与 ABZ 协议要点",
+      "tags": ["测量", "协议", "solid"],
+      "summary": "正交信号计数方向判定与 ABZ 抗环特性。",
+      "body": "A/B 相 90° 正交，四倍频计数；Z 相整圈清零做绝对基准。ABZ 长线传输注意差分端接与滤波，FPGA 侧同步器打两拍防亚稳态。多圈信息用霍尔阵列整圈正交摆放保证始终正交。"
     },
     {
-      "title": "STM32 时钟树速记",
-      "tags": [
-        "STM32",
-        "时钟"
-      ],
-      "summary": "HSE/HSI/PLL 的关系和常见配置路径。",
-      "body": "上电默认 HSI 8MHz；要跑高频走 HSE → PLL → SYSCLK。改频率前先算好 AHB/APB 分频，注意 Flash 等待周期要跟着主频调整。外设时钟没开是『寄存器写不进去』的最常见原因。"
+      "title": "CORDIC 在位移解算中的应用",
+      "tags": ["算法", "solid"],
+      "summary": "用移位加法替代乘法的迭代解算，适合 FPGA/MCU 无 FPU 场景。",
+      "body": "迭代旋转逼近 arctan，求相位即得位移。注意增益校正与迭代次数-精度权衡；输入先做滑动平均降噪，输出再线性插值补偿系统误差。"
     },
     {
-      "title": "I2C 总线故障排查",
-      "tags": [
-        "I2C",
-        "调试"
-      ],
-      "summary": "总线卡死、NACK、地址读错的定位思路。",
-      "body": "SDA 被从机拉死时，发 9 个时钟脉冲即可释放。先查上拉电阻（通常 4.7k），再看地址对不对（7 位地址 vs 8 位写法差一倍）。逻辑分析仪抓到的第一字节就是答案。"
+      "title": "编码器误差补偿闭环",
+      "tags": ["测量", "solid"],
+      "summary": "测试台标定→Flash 查表→索引补偿的完整闭环。",
+      "body": "Renishaw 光栅做基准，等角度采样得误差表；线性插值写入 GD32 Flash；运行时按绝对位置索引查表补偿后回传上位机。要点：标定工况与运行工况温度一致性、Flash 写入的掉电保护。"
     },
     {
-      "title": "UART 通信常见坑",
-      "tags": [
-        "UART",
-        "协议"
-      ],
-      "summary": "波特率误差、收丢字节与 DMA 收发。",
-      "body": "双方时钟源不同导致波特率误差超 2% 就会丢包。连续收大量字节用『DMA + 空闲中断』，别在中断里逐字节搬。TX 后直接进低功耗前记得等 TC 标志。"
+      "title": "低功耗 STOP 19μA 实现路径",
+      "tags": ["低功耗", "solid"],
+      "summary": "STM32L011 STOP 模式下保持正交计数的唤醒链设计。",
+      "body": "STOP 模式下 GPIO 保持 EXTI 捕获正交边沿；RTC 定时自唤醒做多圈保持；唤醒后 SPI 向 FPGA 取多圈数据。19μA 的前提：模拟部分门控、上拉配置审查、调试口断开实测。"
     },
     {
-      "title": "FreeRTOS 任务优先级设计",
-      "tags": [
-        "FreeRTOS",
-        "RTOS"
-      ],
-      "summary": "怎么分优先级才不会饿死低优先级任务。",
-      "body": "按『响应快慢』而不是『重要性』分优先级。采集类任务给高优先级但要尽快阻塞，界面/日志放低。同优先级配合时间片轮转即可，避免大量 vTaskDelay(0)。"
+      "title": "BiSS-C 23bit 输出实现",
+      "tags": ["协议", "solid"],
+      "summary": "位置数据双向闭环协议的 FPGA 端要点。",
+      "body": "BiSS-C 帧含起始位/位置位/CRC；单向模式 MA 时钟驱动 SL 按位回传。CRC 多项式按位宽配置；采样-发送时序在 FPGA 内流水线化避免毛刺。"
     },
     {
-      "title": "看门狗使用要点",
-      "tags": [
-        "可靠性",
-        "调试"
-      ],
-      "summary": "独立看门狗与窗口看门狗的选择和喂狗策略。",
-      "body": "IWDG 用 LSI，独立于主时钟，产品必开。喂狗要在主循环最深处，不要放在定时器中断里——那等于没喂。调试时用 DBGMCU 暂停看门狗计数，否则断点必复位。"
+      "title": "Rockchip 启动链对照 MCU Bootloader",
+      "tags": ["Linux", "RK3588", "learning"],
+      "summary": "BootROM→DDR init→SPL→U-Boot→kernel 与 MCU IAP 的映射关系。",
+      "body": "BootROM 固化在片内（对应 MCU 自带 boot 引脚选择）；TPL/SPL 完成 DDR 初始化与最小加载（对应 rtu-boot 的搬运与校验）；U-Boot 承载设备树传递与启动参数；内核自解压后挂载 rootfs。理解各阶段日志输出位置是调试第一步。"
     },
     {
-      "title": "Flash 读写与磨损均衡",
-      "tags": [
-        "Flash",
-        "存储"
-      ],
-      "summary": "参数存储怎么写才不会把 Flash 写坏。",
-      "body": "Flash 写前必须整页擦除，擦写寿命约 1 万次。频繁写参数用『追加 + 序号』代替原地改，或外挂 FRAM/EEPROM。掉电瞬间的半写数据要靠 CRC 校验发现。"
+      "title": "设备树：从原理到改板实践",
+      "tags": ["Linux", "设备树", "learning"],
+      "summary": "DTS 描述硬件、驱动匹配 compatible 的机制。",
+      "body": "设备树是内核的硬件清单：节点对应器件，compatible 匹配驱动。实践路径：在 RK3588 板级 dts 里加自定义节点→pinctrl 引脚复用→status okay→编译 dtb 烧写验证。overlay 适合不破坏底板的扩展。"
     },
     {
-      "title": "低功耗设计清单",
-      "tags": [
-        "低功耗",
-        "STM32"
-      ],
-      "summary": "STOP 模式电流降不下来时的检查顺序。",
-      "body": "先查未断开的外设时钟，再查悬空 GPIO（改模拟输入），最后查调试口（STOP 下 DBGMCU 会额外耗电）。实测电流要摘掉 LED 和上拉电阻再量，别被外围电路骗了。"
+      "title": "MCU 驱动迁移为 Linux platform driver",
+      "tags": ["Linux", "驱动", "learning"],
+      "summary": "寄存器操作到 cdev/i2c_driver 框架的映射。",
+      "body": "MCU 的初始化序列≈probe；中断服务≈request_irq handler；寄存器读写≈ioremap+ioread/iowrite。I2C 器件优先用 i2c_client 框架，寄存器地图放 DTS。用户态先 i2c-tools 验证时序，再写内核驱动。"
     },
     {
-      "title": "Bootloader 设计要点",
-      "tags": [
-        "IAP",
-        "固件"
-      ],
-      "summary": "升级流程、跳转与固件校验的关键细节。",
-      "body": "跳转前要反初始化时钟和外设、关中断、重映射向量表。App 区加 CRC，升级失败能回滚到旧版本。标志位写在备份寄存器或 Flash 固定页，注意掉电时机。"
+      "title": "PCIe 排查入门路径",
+      "tags": ["Linux", "PCIe", "todo"],
+      "summary": "lspci→dmesg→LTSSM 的三层定位法。",
+      "body": "lspci 看枚举（设备在不在）；dmesg 看初始化与 AER 报错；链路训练失败查 LTSSM 状态与参考时钟/复位/阻抗。对应 JD 高速接口要求，先在 RK3588 接 NVMe 实操。"
     },
     {
-      "title": "用示波器定位时序问题",
-      "tags": [
-        "调试",
-        "硬件"
-      ],
-      "summary": "抓不到问题时的触发与采样技巧。",
-      "body": "偶发毛刺用峰值检测或脉宽触发；上升沿慢先查探头地线是否过长。单次信号提前布好单次触发，别等事发再开。多通道对齐用同一触发源，时间差才有意义。"
+      "title": "芯片测试语境：CP/FT 与机台软件",
+      "tags": ["ATE", "todo"],
+      "summary": "晶圆级 CP 与封装后 FT 的流程及软件角色。",
+      "body": "CP（wafer level）探针台+ATE 按 vector 激励采集响应；FT（final test）封装后成品测试。测试平台嵌入式软件负责时序控制、数据采集、与上位机/ATE 通信。精密测量背景的迁移点：激励生成、同步触发、误差补偿闭环。"
+    },
+    {
+      "title": "六层高速 PCB 的嵌入式视角",
+      "tags": ["硬件", "solid"],
+      "summary": "叠层、阻抗与回流路径对固件时序的影响。",
+      "body": "信号-地-信号-地-电源-地的对称叠层控制阻抗；晶振/DDR/高速差分优先短回流；固件侧要理解走线延迟与建立保持余量的关系——这也是软件工程师和硬件对话的共同语言。"
+    },
+    {
+      "title": "Git 版本流与可靠性测试实践",
+      "tags": ["工程", "solid"],
+      "summary": "分支策略、commit 规范与量产前可靠性清单。",
+      "body": "release 分支+修补 cherry-pick；commit 一行说明功能+验证状态。可靠性：高低温循环、电源跌落重启、长时间拷机日志审查、看门狗与回滚验证——量产项目（±2μm 编码器）走全过。"
     }
   ]
 }

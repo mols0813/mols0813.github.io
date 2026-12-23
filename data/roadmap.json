@@ -1,0 +1,47 @@
+{
+  "goal": "以芯片测试平台嵌入式软件岗（FPGA+ARM 异构 + 嵌入式 Linux）为目标，用 12 周把 Linux 主线补齐，其余能力域保持并产品化表达。",
+  "phases": [
+    {
+      "name": "W1-W4 · Linux 系统全链路",
+      "status": "learning",
+      "items": [
+        { "text": "RK3588 串口终端 + U-Boot 命令环境熟练（printenv/bootm/tftp）", "done": false },
+        { "text": "跑通 Buildroot 最小系统，理解 menuconfig 裁剪逻辑", "done": false },
+        { "text": "设备树：板级 dts 加自定义节点 + pinctrl + overlay 实验", "done": false },
+        { "text": "画出 RK3588 启动链时序图，标注每阶段日志输出口", "done": false },
+        { "text": "对照笔记：MCU IAP vs U-Boot 的镜像校验/回滚思想", "done": false }
+      ]
+    },
+    {
+      "name": "W5-W8 · Linux 驱动实做",
+      "status": "learning",
+      "items": [
+        { "text": "字符设备驱动 hello 模块：编译/加载/卸载/传参", "done": false },
+        { "text": "把编码器项目的 I2C 传感器重写为 i2c_client 驱动", "done": false },
+        { "text": "platform driver + DTS binding + 设备权限/devtmpfs", "done": false },
+        { "text": "中断：request_irq + 中断下半部（tasklet/workqueue）", "done": false },
+        { "text": "用户态验证工具链：i2c-tools / spidev / devmem / /sys", "done": false }
+      ]
+    },
+    {
+      "name": "W9-W12 · 高速接口 + 求职收口",
+      "status": "todo",
+      "items": [
+        { "text": "RK3588 PCIe：NVMe 枚举 + lspci/dmesg 排查实验", "done": false },
+        { "text": "DDR 概念收口：初始化 bin 角色、时序参数位置、训练失败现象", "done": false },
+        { "text": "Zynq 概念包：PS/PL、AXI、FSBL，写一篇对照笔记", "done": false },
+        { "text": "简历改版：Linux 行用进行时表述 + 测试台项目改写", "done": false },
+        { "text": "ATE 语境突击 + 每个项目的 3 个难点故事", "done": false }
+      ]
+    }
+  ],
+  "guiding": [
+    { "jd": "FPGA+ARM 异构平台软件架构", "mine": "GW1N+GD32 量产产品（±2μm 线性编码器）", "status": "solid" },
+    { "jd": "Linux 移植/裁剪/Bootloader/kernel/设备树", "mine": "有移植经验碎片，RK3588 系统化重走中", "status": "learning" },
+    { "jd": "GPIO/I2C/SPI/UART 驱动调试", "mine": "ARM/FPGA 双侧外设实做，缺 Linux 侧", "status": "learning" },
+    { "jd": "PCIE、DDR 等高速接口", "mine": "空白，W9-W10 在 RK3588 上补", "status": "todo" },
+    { "jd": "PCB 联调与仪器定位", "mine": "自画六层板 + 示波器/逻辑分析仪日常", "status": "solid" },
+    { "jd": "芯片测试开发经验优先", "mine": "精密测量/测试台/校准闭环，语境可迁移", "status": "learning" },
+    { "jd": "代码管理/版本/文档/可靠性", "mine": "Git 分支流 + 量产可靠性验证经历", "status": "solid" }
+  ]
+}
