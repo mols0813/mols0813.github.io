@@ -509,22 +509,41 @@
     loadRoadmap();
 
     loadJSON('data/knowledge.json').then(function (data) {
-      /* 技能栈：按标签分组，带掌握状态 */
+      /* 技能栈：按域分组，域+层+状态 */
       if (skillsBox) {
+        var DOMAINS = {
+          measure:  { name: '精密测量与信号链', icon: '🎯' },
+          embedded: { name: '嵌入式软件工程',   icon: '🔧' },
+          hetero:   { name: '异构与高速接口',   icon: '🌉' },
+          system:   { name: '系统工程与量产',   icon: '🛠' }
+        };
+        var LAYERS = ['原理', '设计', '实现', '验证'];
+        var order = ['measure', 'embedded', 'hetero', 'system'];
         var groups = {};
         (data.skills || []).forEach(function (s) {
-          var g = (s.tags && s.tags[0]) || '其他';
+          var g = s.domain || 'system';
           (groups[g] = groups[g] || []).push(s);
         });
         skillsBox.innerHTML = '';
-        Object.keys(groups).forEach(function (g) {
-          skillsBox.appendChild(el('p', 'year-label', g));
+        var stat = el('div', 'skill-stat');
+        var counts = { solid: 0, learning: 0, todo: 0 };
+        (data.skills || []).forEach(function (s) { counts[s.status] = (counts[s.status] || 0) + 1; });
+        stat.appendChild(el('span', 'st-solid', '● 已掌握 ' + (counts.solid || 0)));
+        stat.appendChild(el('span', 'st-learning', '◐ 在学 ' + (counts.learning || 0)));
+        stat.appendChild(el('span', 'st-todo', '○ 待补 ' + (counts.todo || 0)));
+        skillsBox.appendChild(stat);
+
+        order.forEach(function (g) {
+          if (!groups[g]) return;
+          var d = DOMAINS[g] || { name: g, icon: '▪' };
+          skillsBox.appendChild(el('p', 'domain-label', d.icon + ' ' + d.name));
           var ul = el('ul', 'skill-list');
           groups[g].forEach(function (s) {
             var li = el('li', 'skill');
             var head = el('div', 'skill-head');
             head.appendChild(el('span', 'skill-name', s.name));
-            var st = statusInfo[(s.tags && s.tags[1]) || ''] || statusInfo.solid;
+            if (s.layer != null) head.appendChild(el('span', 'layer-badge', LAYERS[Math.min(3, s.layer)] + '层'));
+            var st = statusInfo[s.status] || statusInfo.todo;
             head.appendChild(el('span', 'skill-status ' + st.cls, st.label));
             if (s.note) head.appendChild(el('span', 'skill-note', s.note));
             li.appendChild(head);
@@ -550,8 +569,8 @@
 
         function render() {
           var list = entries.filter(function (en) {
-            var okTag = !activeTag || (en.tags || []).indexOf(activeTag) >= 0;
-            var text = (en.title + ' ' + (en.tags || []).join(' ') + ' ' + en.summary + ' ' + en.body).toLowerCase();
+            var okTag = !activeTag || en.domain === activeTag || (en.tags || []).indexOf(activeTag) >= 0;
+            var text = (en.title + ' ' + (en.tags || []).join(' ') + ' ' + en.summary + ' ' + (en.answer || '') + ' ' + (en.anchor || '') + ' ' + (en.next || '')).toLowerCase();
             var okQuery = !query || text.indexOf(query) >= 0;
             return okTag && okQuery;
           });
@@ -571,17 +590,38 @@
           var ul = el('ul', 'kb-cards');
           list.forEach(function (en) {
             var li = document.createElement('li');
-            li.className = 'kb-card';
+            li.className = 'kb-card' + (en.status ? ' kb-' + en.status : '');
             var head = el('div', 'kb-card-head');
+            var st = statusInfo[en.status] || statusInfo.todo;
+            head.appendChild(el('span', 'kb-card-status ' + st.cls, st.label));
             head.appendChild(el('span', 'kb-card-title', en.title));
-            var st = statusInfo[(en.tags && en.tags[0]) || ''] || null;
-            if (st) head.appendChild(el('span', 'kb-card-status ' + st.cls, st.label));
-            if (en.tags && en.tags.length) {
-              var tagText = (st ? en.tags.slice(1) : en.tags).join(' · ');
-              if (tagText) head.appendChild(el('span', 'kb-card-tags', tagText));
-            }
             li.appendChild(head);
-            li.appendChild(el('p', 'kb-card-body', en.body || en.summary || ''));
+
+            var meta = el('div', 'kb-card-meta');
+            if (en.domain) {
+              var dn = { measure: '🎯 测量', embedded: '🔧 嵌入式', hetero: '🌉 异构', system: '🛠 系统' }[en.domain] || en.domain;
+              meta.appendChild(el('span', 'meta-item', dn));
+            }
+            if (en.layer != null) {
+              meta.appendChild(el('span', 'meta-item', ['原理', '设计', '实现', '验证'][Math.min(3, en.layer)] + '层'));
+            }
+            if (meta.childNodes.length) li.appendChild(meta);
+
+            if (en.answer) li.appendChild(el('p', 'kb-card-body', en.answer));
+            else li.appendChild(el('p', 'kb-card-body kb-open', '（还没答上来——这就是当前的模糊点）'));
+
+            if (en.anchor) {
+              var an = el('p', 'kb-card-anchor');
+              an.appendChild(el('span', 'anchor-label', '锚：'));
+              an.appendChild(document.createTextNode(en.anchor));
+              li.appendChild(an);
+            }
+            if (en.next) {
+              var nx = el('p', 'kb-card-next');
+              nx.appendChild(el('span', 'next-label', '下一步实验：'));
+              nx.appendChild(document.createTextNode(en.next));
+              li.appendChild(nx);
+            }
             if (en.link && String(en.link).indexOf('post:') === 0) {
               var a = el('a', 'kb-card-link', '相关文章 →');
               a.href = postHref(String(en.link).slice(5));
@@ -600,30 +640,48 @@
         }
 
         if (allTagBox) {
-          var seen = [];
-          entries.forEach(function (en) {
-            (en.tags || []).forEach(function (t) {
-              if (statusInfo[t] || seen.indexOf(t) >= 0) return;
-              seen.push(t);
-            });
-          });
-          seen.sort();
-          if (seen.length) {
-            allTagBox.innerHTML = '';
-            seen.forEach(function (t) {
-              var b = el('button', 'filter-chip', t);
-              b.type = 'button';
-              b.setAttribute('data-tag', t);
-              b.addEventListener('click', function () {
-                activeTag = (activeTag === t) ? null : t;
-                Array.prototype.forEach.call(allTagBox.querySelectorAll('.filter-chip'), function (c) {
-                  c.classList.toggle('active', c.getAttribute('data-tag') === activeTag);
-                });
-                render();
+          var DOM_TAGS = [
+            { key: 'measure', label: '🎯 测量域' },
+            { key: 'embedded', label: '🔧 嵌入式域' },
+            { key: 'hetero', label: '🌉 异构域' },
+            { key: 'system', label: '🛠 系统域' }
+          ];
+          allTagBox.innerHTML = '';
+          DOM_TAGS.forEach(function (t) {
+            var n = entries.filter(function (en) { return en.domain === t.key; }).length;
+            if (!n) return;
+            var b = el('button', 'filter-chip', t.label + ' ' + n);
+            b.type = 'button';
+            b.setAttribute('data-tag', t.key);
+            b.addEventListener('click', function () {
+              activeTag = (activeTag === t.key) ? null : t.key;
+              Array.prototype.forEach.call(allTagBox.querySelectorAll('.filter-chip'), function (c) {
+                c.classList.toggle('active', c.getAttribute('data-tag') === activeTag);
               });
-              allTagBox.appendChild(b);
+              render();
             });
-          }
+            allTagBox.appendChild(b);
+          });
+          var statusChips = [
+            { key: 'learning', label: '◐ 在学' },
+            { key: 'todo', label: '○ 待补' }
+          ];
+          statusChips.forEach(function (t) {
+            var n = entries.filter(function (en) { return en.status === t.key; }).length;
+            if (!n) return;
+            var b = el('button', 'filter-chip chip-status', t.label + ' ' + n);
+            b.type = 'button';
+            b.setAttribute('data-tag', 'status:' + t.key);
+            b.addEventListener('click', function () {
+              var key = 'status:' + t.key;
+              activeTag = (activeTag === key) ? null : t.key;
+              Array.prototype.forEach.call(allTagBox.querySelectorAll('.filter-chip'), function (c) {
+                c.classList.toggle('active', c.getAttribute('data-tag') === key && activeTag);
+              });
+              render();
+            });
+            allTagBox.appendChild(b);
+          });
         }
 
         render();

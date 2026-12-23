@@ -1138,6 +1138,85 @@ a.project-card-name:hover { color: var(--accent); }
 .kb-card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- 掌握状态徽章 ---------- */
+.domain-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: 0.02em;
+  margin: 22px 0 4px;
+}
+
+.skill-stat {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.skill-stat span {
+  font-size: 12.5px;
+  border-radius: 999px;
+  padding: 2px 12px;
+  line-height: 1.7;
+}
+
+.layer-badge {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0 7px;
+  line-height: 1.7;
+  font-family: var(--font-mono);
+}
+
+.kb-card-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border-radius: 5px;
+  padding: 1px 8px;
+}
+
+.kb-card.kb-todo { border-left: 3px solid var(--border); }
+.kb-card.kb-learning { border-left: 3px solid var(--accent); }
+.kb-card.kb-solid { border-left: 3px solid rgba(80, 140, 90, 0.55); }
+
+.kb-open { font-style: italic; opacity: 0.85; }
+
+.kb-card-anchor,
+.kb-card-next {
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  color: var(--muted);
+}
+
+.kb-card-next {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+.anchor-label,
+.next-label {
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.anchor-label { color: var(--muted); }
+.next-label { color: var(--accent); }
+
+.chip-status { margin-left: auto; }
 .skill-status,
 .kb-card-status {
   flex: none;
