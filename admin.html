@@ -101,6 +101,16 @@ tr:last-child td { border-bottom:none; }
 }
 .service-note.hidden { display: none; }
 
+/* 返回按钮 */
+.btn-back { vertical-align: middle; font-weight: 400; }
+h2 .btn-back { color: var(--muted); }
+h2 .btn-back:hover { color: var(--accent); border-color: var(--accent); }
+
+/* 历史面板 */
+#history-panel { border-color: var(--accent-soft); }
+#history-list table td { vertical-align: middle; }
+#history-list .mono { font-size: 12.5px; white-space: nowrap; }
+
 .checkbox-cell { width:30px; text-align:center; padding-right:0 !important; }
 
 input[type=checkbox].row-check {
@@ -142,8 +152,16 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
   <div class="bulk-bar hidden" id="draft-bar">
     <span class="bulk-count" id="draft-info"></span>
     <span class="spacer"></span>
+    <button class="btn small" id="btn-history">历史记录</button>
     <button class="btn small" id="btn-apply-draft">仅写入文件（不发布）</button>
     <button class="btn small danger" id="btn-discard-draft">放弃草稿</button>
+  </div>
+
+  <!-- 草稿历史面板 -->
+  <div class="card hidden" id="history-panel">
+    <h2>草稿历史 <span class="muted">（按时间倒序，点击可恢复到那一版）</span></h2>
+    <div id="history-list"><p class="empty">还没有历史记录。</p></div>
+    <div style="margin-top:12px"><button class="btn small danger" id="btn-clear-history">清空历史</button></div>
   </div>
 
   <!-- 服务版本提示 -->
@@ -434,6 +452,8 @@ async function probeEditableSupport() {
 
 /* ================= 草稿（暂存改动，统一发布） ================= */
 const DRAFT_KEY = 'jadepage.draft.v1';
+const HISTORY_KEY = 'jadepage.history.v1';
+const HISTORY_MAX = 20;
 
 const Draft = {
   data: null,
@@ -454,6 +474,45 @@ const Draft = {
     updateDraftBar();
   },
 
+  /* 每次保存都留一份带时间戳的快照，用于回溯 */
+  snapshot(label) {
+    const d = this.load();
+    if (!d) return;
+    try {
+      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      const now = new Date();
+      hist.unshift({
+        id: 'h' + now.getTime(),
+        time: now.toISOString(),
+        label: label || '草稿保存',
+        files: Object.keys(d).filter(k => k !== DELETED_KEY),
+        deleted: (d[DELETED_KEY] || []).slice(),
+        data: JSON.parse(JSON.stringify(d))
+      });
+      while (hist.length > HISTORY_MAX) hist.pop();
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+    } catch (e) { /* 存储满了就算了 */ }
+  },
+
+  history() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); }
+    catch (e) { return []; }
+  },
+
+  restore(id) {
+    const hit = this.history().filter(h => h.id === id)[0];
+    if (!hit) return false;
+    this.data = JSON.parse(JSON.stringify(hit.data));
+    this.loaded = true;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(this.data)); } catch (e) {}
+    updateDraftBar();
+    return true;
+  },
+
+  clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+  },
+
   clear() {
     this.data = null;
     try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
@@ -472,11 +531,12 @@ const Draft = {
     return !!(d && typeof d[path] === 'string');
   },
 
-  set(path, content) {
+  set(path, content, label) {
     const d = this.load() || {};
     d[path] = content;
     this.data = d;
     this.save();
+    this.snapshot(label || (DRAFT_LABELS[path] || path) + ' 已修改');
   },
 
   remove(path) {
@@ -530,8 +590,8 @@ async function readF(path) {
   return Draft.get(path, disk);
 }
 /* 保存到草稿（不写磁盘，等发布时统一落盘） */
-async function writeF(path, text) {
-  Draft.set(path, text);
+async function writeF(path, text, label) {
+  Draft.set(path, text, label);
   await refreshStatus();
 }
 /* 立即写入磁盘（仅发布流程内部使用） */
@@ -595,7 +655,7 @@ async function renderPosts() {
       const slugs = picked.map(i => idx.posts[i].slug);
       slugs.forEach(markDeleted);
       idx.posts = idx.posts.filter(p => slugs.indexOf(p.slug) < 0);
-      await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n');
+      await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n', '文章索引已修改');
       toast('已加入草稿：' + slugs.length + ' 篇文章待删除');
       renderPosts();
     });
@@ -614,7 +674,7 @@ $('#posts-list').addEventListener('click', async e => {
     markDeleted(slug);
     const idx = await loadJSON('posts/posts.json');
     idx.posts = idx.posts.filter(p => p.slug !== slug);
-    await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n');
+    await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n', '文章索引已修改');
     toast('已加入草稿，发布时生效');
     renderPosts();
   }
@@ -644,11 +704,8 @@ async function openPostEditor(slug) {
   ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-/* 「返回列表」：草稿保留，只收起编辑器 */
-$('#btn-cancel-post').addEventListener('click', () => {
-  $('#post-editor').classList.add('hidden');
-  toast('已返回列表（草稿仍在，可继续编辑其它内容）');
-});
+/* 「返回列表」：草稿保留，收起编辑器并回到来源标签页 */
+$('#btn-cancel-post').addEventListener('click', goBack);
 
 $('#btn-save-post').addEventListener('click', async () => {
   const title = $('#post-title').value.trim();
@@ -661,7 +718,7 @@ $('#btn-save-post').addEventListener('click', async () => {
   const isNew = !editing.postSlug;
   const idx = await loadJSON('posts/posts.json');
   if (isNew && idx.posts.some(p => p.slug === slug)) return alert('已存在同名 slug：' + slug);
-  await writeF('posts/' + slug + '.md', body);
+  await writeF('posts/' + slug + '.md', body, '文章正文：' + slug);
   const entry = { slug, title, date, tags };
   if (isNew) idx.posts.unshift(entry);
   else {
@@ -669,7 +726,7 @@ $('#btn-save-post').addEventListener('click', async () => {
     if (i >= 0) idx.posts[i] = entry; else idx.posts.unshift(entry);
   }
   idx.posts.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n');
+  await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n', '文章索引已修改');
   $('#post-editor').classList.add('hidden');
   toast('已存入草稿：' + slug + '（发布后生效）');
   renderPosts();
@@ -741,6 +798,112 @@ function buildBulkBar(hostId, label, onDelete) {
 
   host._bulkApi = { refresh: refresh, bar: bar };
   return host._bulkApi;
+}
+
+/* ================= 草稿历史面板 ================= */
+function fmtTime(iso) {
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+         ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+function renderHistory() {
+  const panel = $('#history-panel');
+  const box = $('#history-list');
+  const hist = Draft.history();
+  if (!hist.length) {
+    box.innerHTML = '<p class="empty">还没有历史记录。每次保存草稿都会在这里留一份带时间的快照。</p>';
+    return;
+  }
+  box.innerHTML = '<table><thead><tr><th>时间</th><th>说明</th><th>涉及文件</th><th></th></tr></thead><tbody>' +
+    hist.map(h =>
+      '<tr><td class="mono">' + esc(fmtTime(h.time)) + '</td>' +
+      '<td>' + esc(h.label || '草稿保存') + '</td>' +
+      '<td class="muted">' + esc((h.files || []).map(f => DRAFT_LABELS[f] || f).join('、') || '—') +
+      ((h.deleted && h.deleted.length) ? '（删 ' + h.deleted.length + ' 篇）' : '') + '</td>' +
+      '<td class="inline-actions"><button class="btn small" data-restore="' + esc(h.id) + '">恢复这版</button></td></tr>'
+    ).join('') + '</tbody></table>';
+  panel.classList.remove('hidden');
+}
+
+$('#btn-history').addEventListener('click', () => {
+  const panel = $('#history-panel');
+  if (panel.classList.contains('hidden')) {
+    renderHistory();
+    panel.classList.remove('hidden');
+  } else {
+    panel.classList.add('hidden');
+  }
+});
+
+$('#history-list').addEventListener('click', e => {
+  const btn = e.target.closest('[data-restore]');
+  if (!btn) return;
+  const id = btn.dataset.restore;
+  const hit = Draft.history().filter(h => h.id === id)[0];
+  if (!hit) return;
+  const label = (hit.label || '这一版');
+  if (!confirm('确定恢复到 ' + fmtTime(hit.time) + ' 的版本（' + label + '）？\n当前草稿会先存为历史记录，可以再恢复回来。')) return;
+  Draft.snapshot('恢复前的版本');
+  if (Draft.restore(id)) {
+    toast('已恢复到 ' + fmtTime(hit.time) + ' 的版本');
+    renderHistory();
+    renderPosts(); renderProjects(); renderKb(); renderTools(); renderLinks();
+  }
+});
+
+$('#btn-clear-history').addEventListener('click', () => {
+  if (!confirm('确定清空全部历史记录？（当前草稿不受影响）')) return;
+  Draft.clearHistory();
+  renderHistory();
+  toast('历史记录已清空');
+});
+
+/* ================= 返回导航 ================= */
+/* 记录是从哪个标签页进来的，「返回」时回到那里 */
+let returnTarget = { tab: 'posts', scroll: 0 };
+
+function rememberOrigin() {
+  const active = document.querySelector('.tabs button.active');
+  returnTarget.tab = active ? active.dataset.tab : 'posts';
+  returnTarget.scroll = window.scrollY;
+}
+
+function goBack() {
+  // 收起所有打开的编辑器
+  document.querySelectorAll('.card[id$="-editor"]').forEach(c => c.classList.add('hidden'));
+  // 回到来源标签页
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === returnTarget.tab);
+  });
+  ['posts', 'projects', 'kb', 'tools', 'links'].forEach(t => {
+    $('#tab-' + t).classList.toggle('hidden', t !== returnTarget.tab);
+  });
+  if (online) {
+    if (returnTarget.tab === 'posts') renderPosts();
+    if (returnTarget.tab === 'projects') renderProjects();
+    if (returnTarget.tab === 'kb') renderKb();
+    if (returnTarget.tab === 'tools') renderTools();
+    if (returnTarget.tab === 'links') renderLinks();
+  }
+  window.scrollTo(0, returnTarget.scroll);
+  toast('已返回列表');
+}
+
+/* 给所有编辑器加返回按钮 */
+function setupBackButtons() {
+  document.querySelectorAll('.card[id$="-editor"]').forEach(card => {
+    const head = card.querySelector('h2');
+    if (!head || head.querySelector('.btn-back')) return;
+    const btn = document.createElement('button');
+    btn.className = 'btn small btn-back';
+    btn.type = 'button';
+    btn.textContent = '← 返回';
+    btn.style.marginLeft = '10px';
+    btn.addEventListener('click', goBack);
+    head.appendChild(btn);
+  });
 }
 
 /* ================= 拖拽排序通用组件 ================= */
@@ -861,7 +1024,7 @@ $('#projects-list').addEventListener('click', async e => {
     if (!confirm('确定删除这个项目？')) return;
     const data = await loadJSON('data/projects.json');
     data.projects.splice(+delBtn.dataset.delProject, 1);
-    await writeF('data/projects.json', JSON.stringify(data, null, 2) + '\n');
+    await writeF('data/projects.json', JSON.stringify(data, null, 2) + '\n', '项目已修改');
     toast('已删除');
     renderProjects();
   }
@@ -891,7 +1054,7 @@ $('#btn-save-project').addEventListener('click', async () => {
   const data = await loadJSON('data/projects.json');
   if (editing.projectIdx >= 0) data.projects[editing.projectIdx] = p;
   else data.projects.push(p);
-  await writeF('data/projects.json', JSON.stringify(data, null, 2) + '\n');
+  await writeF('data/projects.json', JSON.stringify(data, null, 2) + '\n', '项目已修改');
   $('#project-editor').classList.add('hidden');
   toast('项目已保存');
   renderProjects();
@@ -933,7 +1096,7 @@ async function renderKb() {
       buildBulkBar('skills-list', '删除选中技能', async (picked) => {
         const set = new Set(picked);
         kbData.skills = kbData.skills.filter((_, i) => !set.has(i));
-        await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
+        await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n', '知识库已修改');
         toast('已删除 ' + picked.length + ' 个技能');
         renderKb();
       });
@@ -957,7 +1120,7 @@ async function renderKb() {
     buildBulkBar('entries-list', '删除选中条目', async (picked) => {
       const set = new Set(picked);
       kbData.entries = kbData.entries.filter((_, i) => !set.has(i));
-      await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
+      await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n', '知识库已修改');
       toast('已删除 ' + picked.length + ' 个条目');
       renderKb();
     });
@@ -985,7 +1148,7 @@ $('#skills-list').addEventListener('click', async e => {
   if (delBtn) {
     if (!confirm('确定删除这个技能？')) return;
     kbData.skills.splice(+delBtn.dataset.delSkill, 1);
-    await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
+    await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n', '知识库已修改');
     toast('已删除');
     renderKb();
   }
@@ -1011,7 +1174,7 @@ $('#btn-save-skill').addEventListener('click', async () => {
   };
   if (editing.skillIdx >= 0) kbData.skills[editing.skillIdx] = s;
   else kbData.skills.push(s);
-  await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
+  await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n', '知识库已修改');
   $('#skill-editor').classList.add('hidden');
   toast('技能已保存');
   renderKb();
@@ -1039,7 +1202,7 @@ $('#entries-list').addEventListener('click', async e => {
   if (delBtn) {
     if (!confirm('确定删除这个条目？')) return;
     kbData.entries.splice(+delBtn.dataset.delEntry, 1);
-    await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
+    await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n', '知识库已修改');
     toast('已删除');
     renderKb();
   }
@@ -1070,7 +1233,7 @@ $('#btn-save-entry').addEventListener('click', async () => {
   };
   if (editing.entryIdx >= 0) kbData.entries[editing.entryIdx] = en2;
   else kbData.entries.push(en2);
-  await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
+  await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n', '知识库已修改');
   $('#entry-editor').classList.add('hidden');
   toast('条目已保存');
   renderKb();
@@ -1160,7 +1323,7 @@ $('#btn-save-tools').addEventListener('click', async () => {
   if (!toolsData) return;
   collectTools();
   const jsonText = JSON.stringify(toolsData, null, 2);
-  await writeF('data/tools.json', jsonText + '\n');
+  await writeF('data/tools.json', jsonText + '\n', '工具箱已修改');
   // 同步更新 tools.html 里的内嵌兜底数据，避免两处不一致
   try {
     const html = await readF('tools.html');
@@ -1302,7 +1465,7 @@ async function saveLinksNow() {
     /(<script id="nav-data" type="application\/json">)[\s\S]*?(<\/script>)/,
     '$1\n' + jsonText.replace(/\$/g, '$$$$') + '\n  $2'
   );
-  await writeF('links.html', newHtml);
+  await writeF('links.html', newHtml, '导航链接已修改');
 }
 
 /* ---------- 草稿落盘 ---------- */
@@ -1422,26 +1585,32 @@ $('#btn-discard-draft').addEventListener('click', async () => {
 });
 
 /* 其他编辑器的「取消」改为「返回列表」 */
-['#btn-cancel-project', '#btn-cancel-skill', '#btn-cancel-entry', '#btn-cancel-tool'].forEach(sel => {
+/* 各列表的编辑按钮：记住来源标签页 */
+document.addEventListener('click', e => {
+  const editBtn = e.target.closest('[data-edit-post],[data-edit-project],[data-edit-skill],[data-edit-entry]');
+  if (editBtn) rememberOrigin();
+}, true);
+
+/* 统一处理各编辑器的「取消 / 返回列表」按钮 */
+['#btn-cancel-post', '#btn-cancel-project', '#btn-cancel-skill', '#btn-cancel-entry', '#btn-cancel-tool'].forEach(sel => {
   const el = $(sel);
   if (!el) return;
   el.textContent = '返回列表';
-  el.addEventListener('click', () => {
-    el.closest('.card').classList.add('hidden');
-    toast('已返回列表（草稿仍在，可继续编辑其它内容）');
-  });
+  el.addEventListener('click', goBack);
 });
 
-/* 键盘快捷键：Ctrl+S 存入草稿，Esc 返回列表 */
+/* 键盘快捷键：Esc 返回列表 */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const open = document.querySelector('.card[id$="-editor"]:not(.hidden)');
     if (open) {
-      open.classList.add('hidden');
-      toast('已返回列表（草稿仍在）');
+      goBack();
     }
   }
 });
+
+/* 页面载入时给编辑器装上返回按钮 */
+setupBackButtons();
 
 checkBackend();
 updateDraftBar();
