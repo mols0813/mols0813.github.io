@@ -283,10 +283,11 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
       <div class="row">
         <div class="field" style="flex:2"><label>工具名称</label><input type="text" id="tl-name" placeholder="RK3588 批量烧录脚本"></div>
         <div class="field"><label>所属分组</label><select id="tl-group"></select></div>
-        <div class="field"><label>平台标签（英文逗号分隔）</label><input type="text" id="tl-tags" placeholder="Windows, RK3588"></div>
+        <div class="field"><label>图标</label><select id="tl-icon"><option value="flash">⚡ 刷写</option><option value="shield">🛡 校验</option><option value="terminal">▣ 终端</option><option value="monitor">▤ 上位机</option><option value="chart">📈 分析</option><option value="chip">🔲 芯片</option><option value="tool">🔧 通用</option></select></div>
       </div>
       <div class="row">
         <div class="field" style="flex:3"><label>一句话说明</label><input type="text" id="tl-desc"></div>
+        <div class="field"><label>平台标签（英文逗号分隔）</label><input type="text" id="tl-tags" placeholder="Windows, RK3588"></div>
       </div>
       <div class="row">
         <div class="field" style="flex:2"><label>文件路径（相对站点根目录，可留空）</label><input type="text" id="tl-file" placeholder="tools/flash_rk3588.bat"></div>
@@ -1063,8 +1064,7 @@ async function renderTools() {
         '<div class="field" style="flex:1"><label>文件路径</label><input type="text" class="t-file" value="' + esc(t.file || '') + '"></div>' +
         '<div class="field" style="flex:0 0 auto;justify-content:flex-end"><label>&nbsp;</label><button class="btn small danger" data-del-tool="' + gi + ':' + ti + '">删</button></div>' +
         '</div>'
-      ).join('') +
-      '<div style="margin-top:8px"><button class="btn small" data-add-tool="' + gi + '">＋ 加工具</button></div>' +
+      ).join('') +      '<div style="margin-top:8px"><button class="btn small" data-add-tool="' + gi + '">＋ 加工具</button></div>' +
       '</div>'
     ).join('');
   } catch (e) {
@@ -1122,7 +1122,19 @@ $('#btn-add-tool-group').addEventListener('click', () => {
 $('#btn-save-tools').addEventListener('click', async () => {
   if (!toolsData) return;
   collectTools();
-  await writeF('data/tools.json', JSON.stringify(toolsData, null, 2) + '\n');
+  const jsonText = JSON.stringify(toolsData, null, 2);
+  await writeF('data/tools.json', jsonText + '\n');
+  // 同步更新 tools.html 里的内嵌兜底数据，避免两处不一致
+  try {
+    const html = await readF('tools.html');
+    const updated = html.replace(
+      /(<script id="tools-data" type="application\/json">)[\s\S]*?(<\/script>)/,
+      '$1\n' + jsonText.replace(/\$/g, '$$$$') + '\n  $2'
+    );
+    await writeF('tools.html', updated);
+  } catch (e) {
+    toast('data/tools.json 已保存，但内嵌数据同步失败：' + e.message);
+  }
   toast('工具箱已存入草稿');
   renderTools();
 });

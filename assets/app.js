@@ -402,7 +402,13 @@
   /* ---------------- 工具箱 ---------------- */
   var toolsBox = document.getElementById('tools-groups');
   if (toolsBox) {
-    loadJSON('data/tools.json').then(function (data) {
+    var toolsFallback = document.getElementById('tools-data');
+    var toolsPromise = loadJSON('data/tools.json').catch(function () {
+      // 服务端不可用时用页面内嵌数据兜底
+      if (!toolsFallback) throw new Error('工具数据加载失败');
+      return JSON.parse(toolsFallback.textContent);
+    });
+    toolsPromise.then(function (data) {
       var groups = data.groups || [];
       toolsBox.innerHTML = '';
       if (!groups.length) {
@@ -413,8 +419,14 @@
       groups.forEach(function (group) {
         if (!group || !group.tools || !group.tools.length) return;
         var head = el('div', 'tools-group-head');
-        head.appendChild(el('h2', 'tools-group-title', group.name || '工具'));
-        if (group.desc) head.appendChild(el('p', 'tools-group-desc', group.desc));
+        var hrow = el('div', 'tools-group-row');
+        hrow.appendChild(iconBadge(group.icon || group.tools[0].icon || 'tool'));
+        var htext = el('div', 'tools-group-text');
+        htext.appendChild(el('h2', 'tools-group-title', group.name || '工具'));
+        htext.appendChild(el('p', 'tools-group-desc', group.desc || ''));
+        hrow.appendChild(htext);
+        hrow.appendChild(el('span', 'tools-group-count', group.tools.length + ' 个'));
+        head.appendChild(hrow);
         frag.appendChild(head);
 
         var ul = el('ul', 'tool-cards');
@@ -423,11 +435,13 @@
           li.className = 'tool-card';
 
           var top = el('div', 'tool-card-top');
-          top.appendChild(el('span', 'tool-card-name', t.name || ''));
+          top.appendChild(iconBadge(t.icon || 'tool'));
+          var ttext = el('div', 'tool-card-title-wrap');
+          ttext.appendChild(el('span', 'tool-card-name', t.name || ''));
+          if (t.desc) ttext.appendChild(el('span', 'tool-card-desc', t.desc));
+          top.appendChild(ttext);
           if (t.featured) top.appendChild(el('span', 'tool-flag', '常用'));
           li.appendChild(top);
-
-          if (t.desc) li.appendChild(el('p', 'tool-card-desc', t.desc));
 
           if (t.tags && t.tags.length) {
             var chips = el('div', 'tool-tags');
@@ -439,12 +453,11 @@
 
           if (t.file) {
             var acts = el('div', 'tool-card-actions');
-            var dl = el('a', 'btn-download', '下载 ' + fileName(t.file));
+            var dl = el('a', 'btn-download', '↓ 下载 ' + fileName(t.file));
             dl.href = t.file;
             dl.setAttribute('download', '');
             acts.appendChild(dl);
-            var code = el('code', 'tool-file-path', t.file);
-            acts.appendChild(code);
+            acts.appendChild(el('code', 'tool-file-path', t.file));
             li.appendChild(acts);
           }
 
@@ -456,6 +469,25 @@
     }).catch(function () {
       showNotice(toolsBox, '工具数据加载失败。');
     });
+  }
+
+  /* 工具图标（内联 SVG，避免额外请求） */
+  var TOOL_ICONS = {
+    flash: '<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/>',
+    shield: '<path d="M12 2 4 5.5V11c0 5 3.4 9.2 8 11 4.6-1.8 8-6 8-11V5.5L12 2Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/>',
+    terminal: '<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m6.5 9 3 3-3 3M13 15h4"/>',
+    monitor: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17v4"/>',
+    chart: '<path d="M3 20h18"/><path d="M6 20V11M11 20V5M16 20v-6M21 20v-9"/>',
+    chip: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+    tool: '<path d="M14.5 3.5a5 5 0 0 0-6.2 6.6L3 15.4 6.6 19l5.3-5.3a5 5 0 0 0 6.6-6.2L15.6 10 12 9l-1-3.6 3.5-1.9Z"/>'
+  };
+
+  function iconBadge(kind) {
+    var span = document.createElement('span');
+    span.className = 'tool-icon tool-icon-' + (TOOL_ICONS[kind] ? kind : 'tool');
+    span.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + (TOOL_ICONS[kind] || TOOL_ICONS.tool) + '</svg>';
+    return span;
   }
 
   function fileName(path) {

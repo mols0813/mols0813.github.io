@@ -1208,77 +1208,126 @@ a.project-card-name:hover { color: var(--accent); }
 }
 
 /* ---------- 工具箱 ---------- */
-.tools-group-head { margin: 30px 0 14px; }
+.tools-group-head { margin: 34px 0 14px; }
 .tools-group-head:first-child { margin-top: 0; }
+
+.tools-group-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.tools-group-text { flex: 1; min-width: 0; }
 
 .tools-group-title {
   font-family: var(--font-serif);
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   letter-spacing: -0.01em;
 }
 
 .tools-group-desc {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--muted);
   margin: 0;
 }
+
+.tools-group-count {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border-radius: 999px;
+  padding: 2px 11px;
+}
+
+.tool-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tool-icon svg { width: 19px; height: 19px; }
+
+.tool-icon-flash { background: rgba(214, 120, 60, .15); color: #c2703c; }
+.tool-icon-shield { background: rgba(80, 140, 90, .16); color: #4a8455; }
+.tool-icon-monitor { background: rgba(90, 110, 190, .15); color: #5667b4; }
+.tool-icon-chart { background: rgba(140, 90, 170, .15); color: #83589e; }
+.tool-icon-chip { background: rgba(60, 140, 160, .15); color: #3f8ba0; }
+:root[data-theme="dark"] .tool-icon-flash { color: #e0975f; }
+:root[data-theme="dark"] .tool-icon-shield { color: #7fc98c; }
+:root[data-theme="dark"] .tool-icon-monitor { color: #8b9ae8; }
+:root[data-theme="dark"] .tool-icon-chart { color: #b48fd0; }
+:root[data-theme="dark"] .tool-icon-chip { color: #6cc0d6; }
 
 .tool-cards {
   list-style: none;
   margin: 0 0 8px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
   gap: 14px;
 }
 
 .tool-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 18px;
+  gap: 9px;
+  padding: 16px 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
-  transition: border-color .15s ease, box-shadow .15s ease;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
 
 .tool-card:hover {
   border-color: var(--accent-soft);
-  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, .07);
+  transform: translateY(-1px);
 }
 
 .tool-card-top {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
 }
 
+.tool-card-title-wrap { flex: 1; min-width: 0; }
+
 .tool-card-name {
+  display: block;
   font-size: 15.5px;
   font-weight: 600;
   color: var(--fg);
-  line-height: 1.4;
+  line-height: 1.45;
+}
+
+.tool-card-desc {
+  display: block;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 3px;
 }
 
 .tool-flag {
   flex: none;
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--accent);
   background: var(--accent-soft);
   border-radius: 999px;
   padding: 1px 9px;
-}
-
-.tool-card-desc {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.65;
-  margin: 0;
-  flex: 1;
+  margin-top: 3px;
 }
 
 .tool-card-note {
@@ -1299,9 +1348,9 @@ a.project-card-name:hover { color: var(--accent); }
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  padding-top: 4px;
+  padding-top: 10px;
+  margin-top: auto;
   border-top: 1px solid var(--border);
-  margin-top: 2px;
 }
 
 .btn-download {
@@ -1322,6 +1371,11 @@ a.project-card-name:hover { color: var(--accent); }
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .tool-cards { grid-template-columns: 1fr; }
+  .tools-group-row { flex-wrap: wrap; }
 }
 
 /* ---------- 掌握状态徽章 ---------- */

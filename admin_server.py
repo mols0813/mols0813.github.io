@@ -23,6 +23,7 @@ EDITABLE_FILES = {
     "data/knowledge.json",
     "data/tools.json",
     "links.html",
+    "tools.html",
 }
 POST_FILE = re.compile(r"posts/[A-Za-z0-9][A-Za-z0-9_-]*\.md\Z")
 
@@ -251,12 +252,28 @@ class AdminHandler(SimpleHTTPRequestHandler):
         sys.stderr.write("[内容管理] " + (fmt % args) + "\n")
 
 
+def create_server(host, port, tries=12):
+    """绑定端口；被占用时自动向后寻找可用端口。"""
+    last = None
+    for offset in range(tries):
+        candidate = port + offset
+        try:
+            server = ThreadingHTTPServer((host, candidate), AdminHandler)
+            return server, candidate
+        except OSError as exc:
+            last = exc
+            continue
+    raise SystemExit(f"端口 {port}~{port + tries - 1} 都被占用，无法启动：{last}")
+
+
 def main():
-    address = (HOST, PORT)
-    server = ThreadingHTTPServer(address, AdminHandler)
-    url = "http://{}:{}/admin.html".format(HOST, PORT)
+    server, actual_port = create_server(HOST, PORT)
+    url = "http://{}:{}/admin.html".format(HOST, actual_port)
     print("内容管理已启动：" + url)
     print("编辑、保存和发布都在网页内完成；关闭本窗口即可停止服务。")
+    if actual_port != PORT:
+        print(f"注意：端口 {PORT} 已被占用（可能是旧的服务还在运行），已自动改用 {actual_port}。")
+        print("如果页面功能异常，请关闭之前的服务窗口后重新运行本脚本。")
     if "--no-browser" not in sys.argv:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
