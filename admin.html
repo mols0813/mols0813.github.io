@@ -63,6 +63,17 @@ tr:last-child td { border-bottom:none; }
 .big-connect p { color: var(--muted); }
 .hidden { display:none !important; }
 .inline-actions { display:flex; gap:6px; }
+.drag-hint { font-size:12.5px; color:var(--muted); margin:0 0 10px; }
+table.sortable tbody tr { cursor: default; }
+table.sortable tbody tr.dragging { opacity:.4; }
+table.sortable tbody tr.drag-over td { border-top:2px solid var(--accent); }
+.drag-col { width:34px; padding-right:0 !important; }
+.drag-handle {
+  cursor: grab; color: var(--muted); font-size:13px; user-select:none;
+  padding:2px 6px; border-radius:4px; display:inline-block; line-height:1;
+}
+.drag-handle:hover { background:var(--bg-soft); color:var(--fg); }
+.drag-handle:active { cursor: grabbing; }
 details.help { margin-bottom:16px; font-size:13.5px; color:var(--muted); }
 details.help summary { cursor:pointer; }
 code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; }
@@ -181,10 +192,12 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
       <h2 id="skill-editor-title">编辑技能</h2>
       <div class="row">
         <div class="field"><label>名称</label><input type="text" id="sk-name"></div>
-        <div class="field"><label>分组（第一个标签）</label><input type="text" id="sk-group" placeholder="语言 / 平台 / RTOS…"></div>
-        <div class="field"><label>熟练度 1-5</label><select id="sk-level"><option value="1">1 了解</option><option value="2">2 入门</option><option value="3">3 能用</option><option value="4">4 熟练</option><option value="5">5 精通</option></select></div>
+        <div class="field"><label>所属域</label><select id="sk-domain"><option value="measure">🎯 测量域（护城河）</option><option value="embedded">🔧 嵌入式域（主攻）</option><option value="hetero">🌉 异构域（迁移）</option><option value="system">🛠 系统域（放大）</option></select></div>
+        <div class="field"><label>理解层次</label><select id="sk-layer"><option value="0">原理层（为什么）</option><option value="1">设计层（怎么权衡）</option><option value="2">实现层（怎么做）</option><option value="3">验证层（怎么证明对）</option></select></div>
       </div>
       <div class="row">
+        <div class="field"><label>熟练度 1-5</label><select id="sk-level"><option value="1">1 了解</option><option value="2">2 入门</option><option value="3">3 能用</option><option value="4">4 熟练</option><option value="5">5 精通</option></select></div>
+        <div class="field"><label>掌握状态</label><select id="sk-status"><option value="solid">● 已掌握</option><option value="learning">◐ 在学</option><option value="todo">○ 待补</option></select></div>
         <div class="field" style="flex:3"><label>一句话说明</label><input type="text" id="sk-note"></div>
       </div>
       <div style="display:flex; gap:10px">
@@ -201,14 +214,20 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
     <div class="card hidden" id="entry-editor">
       <h2 id="entry-editor-title">编辑条目</h2>
       <div class="row">
-        <div class="field" style="flex:2"><label>标题</label><input type="text" id="en-title"></div>
-        <div class="field"><label>标签（英文逗号分隔）</label><input type="text" id="en-tags" placeholder="I2C, 调试"></div>
+        <div class="field" style="flex:2"><label>标题（写成一个问题）</label><input type="text" id="en-title"></div>
+        <div class="field"><label>所属域</label><select id="en-domain"><option value="measure">🎯 测量域</option><option value="embedded">🔧 嵌入式域</option><option value="hetero">🌉 异构域</option><option value="system">🛠 系统域</option></select></div>
+        <div class="field"><label>层次</label><select id="en-layer"><option value="0">原理层</option><option value="1">设计层</option><option value="2">实现层</option><option value="3">验证层</option></select></div>
+        <div class="field"><label>状态</label><select id="en-status"><option value="solid">● 已掌握</option><option value="learning">◐ 在学</option><option value="todo">○ 待补</option></select></div>
       </div>
       <div class="row">
         <div class="field" style="flex:2"><label>一句话摘要（可留空）</label><input type="text" id="en-summary"></div>
         <div class="field"><label>关联文章 slug（可留空，如 isr-notes）</label><input type="text" id="en-link"></div>
       </div>
-      <div class="field" style="margin-bottom:10px"><label>内容</label><textarea id="en-body" style="min-height:140px"></textarea></div>
+      <div class="row">
+        <div class="field" style="flex:2"><label>学习锚点（从哪个旧经验切进去）</label><input type="text" id="en-anchor" placeholder="例：rtu-boot 实做：串口 IAP+CRC 校验+回滚"></div>
+      </div>
+      <div class="field" style="margin-bottom:10px"><label>下一步实验（模糊时做这一件事）</label><input type="text" id="en-next" placeholder="例：RK3588 串口日志逐阶段标注，画成对照表"></div>
+      <div class="field" style="margin-bottom:10px"><label>答案（答上来才算掌握）</label><textarea id="en-body" style="min-height:140px"></textarea></div>
       <div style="display:flex; gap:10px">
         <button class="btn primary" id="btn-save-entry">保存</button>
         <button class="btn" id="btn-cancel-entry">取消</button>
@@ -420,17 +439,90 @@ $('#btn-save-post').addEventListener('click', async () => {
   renderPosts();
 });
 
+/* ================= 拖拽排序通用组件 ================= */
+function enableDragSort(container, rowSelector, onReorder) {
+  const tbody = container.querySelector('tbody');
+  if (!tbody) return;
+  let dragIdx = null;
+
+  tbody.addEventListener('dragstart', e => {
+    const row = e.target.closest(rowSelector);
+    if (!row) return;
+    dragIdx = +row.dataset.idx;
+    row.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', String(dragIdx)); } catch (err) {}
+  });
+
+  tbody.addEventListener('dragend', e => {
+    const row = e.target.closest(rowSelector);
+    if (row) row.classList.remove('dragging');
+    tbody.querySelectorAll('.drag-over').forEach(r => r.classList.remove('drag-over'));
+    dragIdx = null;
+  });
+
+  tbody.addEventListener('dragover', e => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const row = e.target.closest(rowSelector);
+    if (!row || dragIdx === null) return;
+    tbody.querySelectorAll('.drag-over').forEach(r => { if (r !== row) r.classList.remove('drag-over'); });
+    row.classList.add('drag-over');
+  });
+
+  tbody.addEventListener('drop', async e => {
+    e.preventDefault();
+    const row = e.target.closest(rowSelector);
+    if (!row || dragIdx === null) return;
+    const toIdx = +row.dataset.idx;
+    row.classList.remove('drag-over');
+    if (toIdx === dragIdx) { dragIdx = null; return; }
+    const from = dragIdx;
+    dragIdx = null;
+    // 先在 DOM 上移动，给即时反馈
+    const rows = Array.from(tbody.querySelectorAll(rowSelector));
+    const fromRow = rows[from], toRow = rows[toIdx];
+    if (from < toIdx) toRow.after(fromRow); else toRow.before(fromRow);
+    // 修正 DOM 上残留的 data-idx
+    Array.from(tbody.querySelectorAll(rowSelector)).forEach((r, i) => { r.dataset.idx = String(i); });
+    await onReorder(from, toIdx);
+  });
+
+  // 只允许从手柄列开始拖拽
+  tbody.addEventListener('mousedown', e => {
+    const row = e.target.closest(rowSelector);
+    if (!row) return;
+    const handle = e.target.closest('.drag-handle');
+    row.draggable = !!handle;
+  });
+}
+
 /* ================= 项目 ================= */
 async function renderProjects() {
   const box = $('#projects-list');
   try {
     const data = await loadJSON('data/projects.json');
     if (!data.projects.length) { box.innerHTML = '<p class="empty">还没有项目。</p>'; return; }
-    box.innerHTML = '<table><thead><tr><th>名称</th><th>状态</th><th>描述</th><th>首页精选</th><th></th></tr></thead><tbody>' +
+    box.innerHTML = '<p class="drag-hint">拖动左侧手柄可调整顺序，顺序决定前台显示先后，保存后生效。</p>' +
+      '<table class="sortable"><thead><tr><th class="drag-col"></th><th>名称</th><th>状态</th><th>描述</th><th>首页精选</th><th></th></tr></thead><tbody>' +
       data.projects.map((p, i) =>
-        '<tr><td><b>' + esc(p.name) + '</b></td><td class="muted">' + esc(p.status || '') + '</td><td class="muted">' + esc(p.desc || '') + '</td><td>' + (p.featured ? '✓' : '') + '</td>' +
+        '<tr draggable="true" data-idx="' + i + '">' +
+        '<td class="drag-col"><span class="drag-handle" title="拖动排序">⋮⋮</span></td>' +
+        '<td><b>' + esc(p.name) + '</b></td><td class="muted">' + esc(p.status || '') + '</td><td class="muted">' + esc(p.desc || '') + '</td><td>' + (p.featured ? '✓' : '') + '</td>' +
         '<td class="inline-actions"><button class="btn small" data-edit-project="' + i + '">编辑</button><button class="btn small danger" data-del-project="' + i + '">删除</button></td></tr>'
       ).join('') + '</tbody></table>';
+    enableDragSort(box, 'tbody tr', (from, to) => {
+      const data2 = loadJSON('data/projects.json');
+      return data2.then(d => {
+        const arr = d.projects;
+        const [moved] = arr.splice(from, 1);
+        arr.splice(to, 0, moved);
+        return writeF('data/projects.json', JSON.stringify(d, null, 2) + '\n').then(() => {
+          toast('顺序已保存');
+          renderProjects();
+        });
+      });
+    });
   } catch (e) {
     box.innerHTML = '<p class="empty">读取失败：' + esc(e.message) + '</p>';
   }
@@ -493,22 +585,50 @@ $('#btn-save-project').addEventListener('click', async () => {
 });
 
 /* ================= 知识库 ================= */
+const DOMAIN_NAMES = { measure: '测量域', embedded: '嵌入式域', hetero: '异构域', system: '系统域' };
+const LAYER_NAMES = ['原理', '设计', '实现', '验证'];
+const STATUS_NAMES = { solid: '已掌握', learning: '在学', todo: '待补' };
+
 async function renderKb() {
   try {
     kbData = await loadJSON('data/knowledge.json');
     const sk = $('#skills-list');
-    sk.innerHTML = kbData.skills.length
-      ? '<table><thead><tr><th>名称</th><th>分组</th><th>熟练</th><th>说明</th><th></th></tr></thead><tbody>' +
+    if (kbData.skills.length) {
+      sk.innerHTML = '<p class="drag-hint">拖动手柄调整顺序——顺序决定前台技能栈的显示先后（按域分组，组内按此顺序）。</p>' +
+        '<table class="sortable"><thead><tr><th class="drag-col"></th><th>名称</th><th>域</th><th>层次</th><th>熟练</th><th>状态</th><th>说明</th><th></th></tr></thead><tbody>' +
         kbData.skills.map((s, i) =>
-          '<tr><td><b>' + esc(s.name) + '</b></td><td class="muted">' + esc((s.tags && s.tags[0]) || '') + '</td><td class="mono">' + '●'.repeat(s.level) + '</td><td class="muted">' + esc(s.note || '') + '</td>' +
+          '<tr draggable="true" data-idx="' + i + '">' +
+          '<td class="drag-col"><span class="drag-handle" title="拖动排序">⋮⋮</span></td>' +
+          '<td><b>' + esc(s.name) + '</b></td>' +
+          '<td class="muted">' + esc(DOMAIN_NAMES[s.domain] || s.domain || '') + '</td>' +
+          '<td class="muted">' + esc(s.layer != null ? (LAYER_NAMES[Math.min(3, s.layer)] + '层') : '') + '</td>' +
+          '<td class="mono">' + '●'.repeat(s.level || 0) + '</td>' +
+          '<td class="muted">' + esc(STATUS_NAMES[s.status] || s.status || '') + '</td>' +
+          '<td class="muted">' + esc(s.note || '') + '</td>' +
           '<td class="inline-actions"><button class="btn small" data-edit-skill="' + i + '">编辑</button><button class="btn small danger" data-del-skill="' + i + '">删除</button></td></tr>'
-        ).join('') + '</tbody></table>'
-      : '<p class="empty">还没有技能。</p>';
+        ).join('') + '</tbody></table>';
+      enableDragSort(sk, 'tbody tr', (from, to) => {
+        const arr = kbData.skills;
+        const [moved] = arr.splice(from, 1);
+        arr.splice(to, 0, moved);
+        return writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n').then(() => {
+          toast('技能顺序已保存');
+          renderKb();
+        });
+      });
+    } else {
+      sk.innerHTML = '<p class="empty">还没有技能。</p>';
+    }
     const en = $('#entries-list');
     en.innerHTML = kbData.entries.length
-      ? '<table><thead><tr><th>标题</th><th>标签</th><th>关联文章</th><th></th></tr></thead><tbody>' +
+      ? '<table><thead><tr><th>标题（问题）</th><th>域</th><th>层次</th><th>状态</th><th>答案</th><th>下一步</th><th></th></tr></thead><tbody>' +
         kbData.entries.map((en2, i) =>
-          '<tr><td><b>' + esc(en2.title) + '</b></td><td class="muted">' + esc((en2.tags || []).join(' · ')) + '</td><td class="mono">' + esc((en2.link || '').replace(/^post:/, '')) + '</td>' +
+          '<tr><td><b>' + esc(en2.title) + '</b></td>' +
+          '<td class="muted">' + esc(DOMAIN_NAMES[en2.domain] || '') + '</td>' +
+          '<td class="muted">' + esc(en2.layer != null ? LAYER_NAMES[Math.min(3, en2.layer)] : '') + '</td>' +
+          '<td class="muted">' + esc(STATUS_NAMES[en2.status] || '') + '</td>' +
+          '<td>' + (en2.answer ? '✓' : '<span style="color:var(--danger)">待攻克</span>') + '</td>' +
+          '<td class="muted">' + esc(en2.next || '') + '</td>' +
           '<td class="inline-actions"><button class="btn small" data-edit-entry="' + i + '">编辑</button><button class="btn small danger" data-del-entry="' + i + '">删除</button></td></tr>'
         ).join('') + '</tbody></table>'
       : '<p class="empty">还没有知识条目。</p>';
@@ -527,8 +647,10 @@ $('#skills-list').addEventListener('click', async e => {
     $('#skill-editor').classList.remove('hidden');
     $('#skill-editor-title').textContent = '编辑技能：' + s.name;
     $('#sk-name').value = s.name || '';
-    $('#sk-group').value = (s.tags && s.tags[0]) || '';
+    $('#sk-domain').value = s.domain || 'system';
+    $('#sk-layer').value = String(s.layer != null ? s.layer : 2);
     $('#sk-level').value = String(s.level || 3);
+    $('#sk-status').value = s.status || 'solid';
     $('#sk-note').value = s.note || '';
   }
   if (delBtn) {
@@ -543,14 +665,21 @@ $('#btn-new-skill').addEventListener('click', () => {
   editing.skillIdx = -1;
   $('#skill-editor').classList.remove('hidden');
   $('#skill-editor-title').textContent = '新技能';
-  $('#sk-name').value = ''; $('#sk-group').value = ''; $('#sk-level').value = '3'; $('#sk-note').value = '';
+  $('#sk-name').value = ''; $('#sk-domain').value = 'system'; $('#sk-layer').value = '2';
+  $('#sk-level').value = '3'; $('#sk-status').value = 'learning'; $('#sk-note').value = '';
 });
 $('#btn-cancel-skill').addEventListener('click', () => $('#skill-editor').classList.add('hidden'));
 $('#btn-save-skill').addEventListener('click', async () => {
   const name = $('#sk-name').value.trim();
   if (!name) return alert('名称不能为空');
-  const group = $('#sk-group').value.trim();
-  const s = { name, level: +$('#sk-level').value, tags: group ? [group] : ['其他'], note: $('#sk-note').value.trim() };
+  const s = {
+    name,
+    domain: $('#sk-domain').value,
+    layer: +$('#sk-layer').value,
+    level: +$('#sk-level').value,
+    status: $('#sk-status').value,
+    note: $('#sk-note').value.trim()
+  };
   if (editing.skillIdx >= 0) kbData.skills[editing.skillIdx] = s;
   else kbData.skills.push(s);
   await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
@@ -569,10 +698,14 @@ $('#entries-list').addEventListener('click', async e => {
     $('#entry-editor').classList.remove('hidden');
     $('#entry-editor-title').textContent = '编辑条目：' + en2.title;
     $('#en-title').value = en2.title || '';
-    $('#en-tags').value = (en2.tags || []).join(', ');
+    $('#en-domain').value = en2.domain || 'system';
+    $('#en-layer').value = String(en2.layer != null ? en2.layer : 0);
+    $('#en-status').value = en2.status || 'learning';
     $('#en-summary').value = en2.summary || '';
     $('#en-link').value = (en2.link || '').replace(/^post:/, '');
-    $('#en-body').value = en2.body || '';
+    $('#en-anchor').value = en2.anchor || '';
+    $('#en-next').value = en2.next || '';
+    $('#en-body').value = en2.answer || en2.body || '';
   }
   if (delBtn) {
     if (!confirm('确定删除这个条目？')) return;
@@ -586,8 +719,9 @@ $('#btn-new-entry').addEventListener('click', () => {
   editing.entryIdx = -1;
   $('#entry-editor').classList.remove('hidden');
   $('#entry-editor-title').textContent = '新条目';
-  $('#en-title').value = ''; $('#en-tags').value = ''; $('#en-summary').value = '';
-  $('#en-link').value = ''; $('#en-body').value = '';
+  $('#en-title').value = ''; $('#en-domain').value = 'system'; $('#en-layer').value = '0';
+  $('#en-status').value = 'learning'; $('#en-summary').value = '';
+  $('#en-link').value = ''; $('#en-anchor').value = ''; $('#en-next').value = ''; $('#en-body').value = '';
 });
 $('#btn-cancel-entry').addEventListener('click', () => $('#entry-editor').classList.add('hidden'));
 $('#btn-save-entry').addEventListener('click', async () => {
@@ -596,9 +730,13 @@ $('#btn-save-entry').addEventListener('click', async () => {
   const link = $('#en-link').value.trim();
   const en2 = {
     title,
-    tags: csv($('#en-tags').value),
+    domain: $('#en-domain').value,
+    layer: +$('#en-layer').value,
+    status: $('#en-status').value,
+    anchor: $('#en-anchor').value.trim(),
+    next: $('#en-next').value.trim(),
     summary: $('#en-summary').value.trim(),
-    body: $('#en-body').value.trim(),
+    answer: $('#en-body').value.trim(),
     link: link ? 'post:' + link : undefined
   };
   if (editing.entryIdx >= 0) kbData.entries[editing.entryIdx] = en2;

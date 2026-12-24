@@ -509,53 +509,47 @@
     loadRoadmap();
 
     loadJSON('data/knowledge.json').then(function (data) {
-      /* 技能栈：按域分组，域+层+状态 */
+      /* 技能栈：按 JSON 顺序渲染（拖拽排序直接生效），域作为标签标注 */
       if (skillsBox) {
         var DOMAINS = {
-          measure:  { name: '精密测量与信号链', icon: '🎯' },
-          embedded: { name: '嵌入式软件工程',   icon: '🔧' },
-          hetero:   { name: '异构与高速接口',   icon: '🌉' },
-          system:   { name: '系统工程与量产',   icon: '🛠' }
+          measure:  { name: '测量域', icon: '🎯' },
+          embedded: { name: '嵌入式域', icon: '🔧' },
+          hetero:   { name: '异构域', icon: '🌉' },
+          system:   { name: '系统域', icon: '🛠' }
         };
         var LAYERS = ['原理', '设计', '实现', '验证'];
         var order = ['measure', 'embedded', 'hetero', 'system'];
-        var groups = {};
-        (data.skills || []).forEach(function (s) {
-          var g = s.domain || 'system';
-          (groups[g] = groups[g] || []).push(s);
-        });
         skillsBox.innerHTML = '';
-        var stat = el('div', 'skill-stat');
+
         var counts = { solid: 0, learning: 0, todo: 0 };
         (data.skills || []).forEach(function (s) { counts[s.status] = (counts[s.status] || 0) + 1; });
+        var stat = el('div', 'skill-stat');
         stat.appendChild(el('span', 'st-solid', '● 已掌握 ' + (counts.solid || 0)));
         stat.appendChild(el('span', 'st-learning', '◐ 在学 ' + (counts.learning || 0)));
         stat.appendChild(el('span', 'st-todo', '○ 待补 ' + (counts.todo || 0)));
         skillsBox.appendChild(stat);
 
-        order.forEach(function (g) {
-          if (!groups[g]) return;
-          var d = DOMAINS[g] || { name: g, icon: '▪' };
-          skillsBox.appendChild(el('p', 'domain-label', d.icon + ' ' + d.name));
-          var ul = el('ul', 'skill-list');
-          groups[g].forEach(function (s) {
-            var li = el('li', 'skill');
-            var head = el('div', 'skill-head');
-            head.appendChild(el('span', 'skill-name', s.name));
-            if (s.layer != null) head.appendChild(el('span', 'layer-badge', LAYERS[Math.min(3, s.layer)] + '层'));
-            var st = statusInfo[s.status] || statusInfo.todo;
-            head.appendChild(el('span', 'skill-status ' + st.cls, st.label));
-            if (s.note) head.appendChild(el('span', 'skill-note', s.note));
-            li.appendChild(head);
-            var bar = el('div', 'skill-bar');
-            var fill = el('div', 'skill-bar-fill');
-            fill.style.width = Math.max(0, Math.min(5, s.level)) * 20 + '%';
-            bar.appendChild(fill);
-            li.appendChild(bar);
-            ul.appendChild(li);
-          });
-          skillsBox.appendChild(ul);
+        var ul = el('ul', 'skill-list');
+        (data.skills || []).forEach(function (s) {
+          var li = el('li', 'skill');
+          var head = el('div', 'skill-head');
+          head.appendChild(el('span', 'skill-name', s.name));
+          if (s.domain && DOMAINS[s.domain]) {
+            head.appendChild(el('span', 'domain-tag', DOMAINS[s.domain].icon + ' ' + DOMAINS[s.domain].name));
+          }
+          if (s.layer != null) head.appendChild(el('span', 'layer-badge', LAYERS[Math.min(3, s.layer)] + '层'));
+          var st = statusInfo[s.status] || statusInfo.todo;
+          head.appendChild(el('span', 'skill-status ' + st.cls, st.label));
+          if (s.note) head.appendChild(el('span', 'skill-note', s.note));
+          li.appendChild(head);
+          var bar = el('div', 'skill-bar');
+          var fill = el('div', 'skill-bar-fill');
+          fill.style.width = Math.max(0, Math.min(5, s.level)) * 20 + '%';
+          bar.appendChild(fill);
+          li.appendChild(bar);
+          ul.appendChild(li);
         });
+        skillsBox.appendChild(ul);
       }
 
       /* 知识条目：前端检索 */

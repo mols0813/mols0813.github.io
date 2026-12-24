@@ -1241,6 +1241,16 @@ a.project-card-name:hover { color: var(--accent); }
   font-family: var(--font-mono);
 }
 
+.domain-tag {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border-radius: 5px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
 .kb-card-meta {
   display: flex;
   gap: 8px;
