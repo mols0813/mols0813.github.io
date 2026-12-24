@@ -156,6 +156,7 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
     <button data-tab="posts" class="active">文章</button>
     <button data-tab="projects">项目</button>
     <button data-tab="kb">知识库</button>
+    <button data-tab="tools">工具箱</button>
     <button data-tab="links">导航链接</button>
   </div>
 
@@ -265,6 +266,36 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
       <div style="display:flex; gap:10px">
         <button class="btn primary" id="btn-save-entry">保存</button>
         <button class="btn" id="btn-cancel-entry">取消</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 工具箱 ========== -->
+  <section id="tab-tools" class="hidden">
+    <div class="card">
+      <h2>工具分组 <span class="muted">（data/tools.json）</span></h2>
+      <div id="tools-list">加载中…</div>
+      <div style="margin-top:12px"><button class="btn" id="btn-add-tool-group">＋ 加分组</button></div>
+      <div style="margin-top:14px"><button class="btn primary" id="btn-save-tools">保存全部</button></div>
+    </div>
+    <div class="card hidden" id="tool-editor">
+      <h2 id="tool-editor-title">编辑工具</h2>
+      <div class="row">
+        <div class="field" style="flex:2"><label>工具名称</label><input type="text" id="tl-name" placeholder="RK3588 批量烧录脚本"></div>
+        <div class="field"><label>所属分组</label><select id="tl-group"></select></div>
+        <div class="field"><label>平台标签（英文逗号分隔）</label><input type="text" id="tl-tags" placeholder="Windows, RK3588"></div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:3"><label>一句话说明</label><input type="text" id="tl-desc"></div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:2"><label>文件路径（相对站点根目录，可留空）</label><input type="text" id="tl-file" placeholder="tools/flash_rk3588.bat"></div>
+        <div class="field" style="flex:2"><label>使用提示 / 前置条件</label><input type="text" id="tl-note"></div>
+        <div class="field" style="flex:0 0 auto;justify-content:flex-end"><label>常用</label><div class="check"><input type="checkbox" id="tl-featured"> <span class="muted">标为常用</span></div></div>
+      </div>
+      <div style="display:flex; gap:10px">
+        <button class="btn primary" id="btn-save-tool">保存</button>
+        <button class="btn" id="btn-cancel-tool">取消</button>
       </div>
     </div>
   </section>
@@ -431,6 +462,7 @@ const DRAFT_LABELS = {
   'posts/posts.json': '文章索引',
   'data/projects.json': '项目',
   'data/knowledge.json': '知识库',
+  'data/tools.json': '工具箱',
   'links.html': '导航链接'
 };
 
@@ -500,11 +532,12 @@ document.querySelectorAll('.tabs button').forEach(b => {
 });
 function openTab(name) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-  ['posts', 'projects', 'kb', 'links'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== name));
+  ['posts', 'projects', 'kb', 'tools', 'links'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== name));
   if (!online) return;
   if (name === 'posts') renderPosts();
   if (name === 'projects') renderProjects();
   if (name === 'kb') renderKb();
+  if (name === 'tools') renderTools();
   if (name === 'links') renderLinks();
 }
 
@@ -1005,6 +1038,97 @@ $('#btn-save-entry').addEventListener('click', async () => {
   renderKb();
 });
 
+/* ================= 工具箱 ================= */
+let toolsData = null;
+
+async function renderTools() {
+  const box = $('#tools-list');
+  try {
+    toolsData = await loadJSON('data/tools.json');
+    if (!toolsData.groups || !toolsData.groups.length) {
+      box.innerHTML = '<p class="empty">还没有工具分组，点下面「加分组」。</p>';
+      return;
+    }
+    box.innerHTML = toolsData.groups.map((g, gi) =>
+      '<div class="card" style="background:var(--bg-soft)" data-tgroup="' + gi + '">' +
+      '<div class="row">' +
+      '<div class="field" style="flex:0 0 200px"><label>分组名</label><input type="text" class="tg-name" value="' + esc(g.name) + '"></div>' +
+      '<div class="field" style="flex:2"><label>分组说明</label><input type="text" class="tg-desc" value="' + esc(g.desc || '') + '"></div>' +
+      '<div class="field" style="flex:0 0 auto;justify-content:flex-end"><label>&nbsp;</label><button class="btn small danger" data-del-toolgroup="' + gi + '">删除分组</button></div>' +
+      '</div>' +
+      (g.tools || []).map((t, ti) =>
+        '<div class="row" data-tool="' + ti + '" style="align-items:center;border-top:1px solid var(--border);padding-top:8px">' +
+        '<div class="field" style="flex:2"><label>名称</label><input type="text" class="t-name" value="' + esc(t.name) + '"></div>' +
+        '<div class="field" style="flex:2"><label>说明</label><input type="text" class="t-desc" value="' + esc(t.desc || '') + '"></div>' +
+        '<div class="field" style="flex:1"><label>文件路径</label><input type="text" class="t-file" value="' + esc(t.file || '') + '"></div>' +
+        '<div class="field" style="flex:0 0 auto;justify-content:flex-end"><label>&nbsp;</label><button class="btn small danger" data-del-tool="' + gi + ':' + ti + '">删</button></div>' +
+        '</div>'
+      ).join('') +
+      '<div style="margin-top:8px"><button class="btn small" data-add-tool="' + gi + '">＋ 加工具</button></div>' +
+      '</div>'
+    ).join('');
+  } catch (e) {
+    box.innerHTML = '<p class="empty">读取失败：' + esc(e.message) + '</p>';
+  }
+}
+
+function collectTools() {
+  document.querySelectorAll('#tools-list [data-tgroup]').forEach(card => {
+    const gi = +card.dataset.tgroup;
+    const g = toolsData.groups[gi];
+    if (!g) return;
+    g.name = card.querySelector('.tg-name').value.trim() || g.name;
+    g.desc = card.querySelector('.tg-desc').value.trim();
+    card.querySelectorAll('[data-tool]').forEach(row => {
+      const ti = +row.dataset.tool;
+      const t = g.tools[ti];
+      if (!t) return;
+      t.name = row.querySelector('.t-name').value.trim();
+      t.desc = row.querySelector('.t-desc').value.trim();
+      t.file = row.querySelector('.t-file').value.trim();
+    });
+  });
+}
+
+$('#tools-list').addEventListener('click', e => {
+  const addT = e.target.closest('[data-add-tool]');
+  const delT = e.target.closest('[data-del-tool]');
+  const delG = e.target.closest('[data-del-toolgroup]');
+  if (!addT && !delT && !delG) return;
+  collectTools();
+  if (addT) {
+    const gi = +addT.dataset.addTool;
+    toolsData.groups[gi].tools = toolsData.groups[gi].tools || [];
+    toolsData.groups[gi].tools.push({ name: '', desc: '', file: '', note: '', tags: [], featured: false });
+    renderTools();
+  } else if (delT) {
+    const [gi, ti] = delT.dataset.delTool.split(':').map(Number);
+    if (!confirm('确定删除这个工具？')) return;
+    toolsData.groups[gi].tools.splice(ti, 1);
+    renderTools();
+  } else {
+    if (!confirm('确定删除整个分组（含全部工具）？')) return;
+    toolsData.groups.splice(+delG.dataset.delToolgroup, 1);
+    renderTools();
+  }
+});
+
+$('#btn-add-tool-group').addEventListener('click', () => {
+  if (!toolsData) return;
+  toolsData.groups.push({ name: '新分组', desc: '', tools: [] });
+  renderTools();
+});
+
+$('#btn-save-tools').addEventListener('click', async () => {
+  if (!toolsData) return;
+  collectTools();
+  await writeF('data/tools.json', JSON.stringify(toolsData, null, 2) + '\n');
+  toast('工具箱已存入草稿');
+  renderTools();
+});
+
+$('#btn-cancel-tool').addEventListener('click', () => $('#tool-editor').classList.add('hidden'));
+
 /* ================= 导航链接 ================= */
 async function renderLinks() {
   const box = $('#links-list');
@@ -1230,7 +1354,7 @@ $('#btn-apply-draft').addEventListener('click', async () => {
     const n = await applyDraft();
     Draft.clear();
     toast(n ? '已写入 ' + n + ' 个文件（未发布）' : '没有需要写入的草稿');
-    renderPosts(); renderProjects(); renderKb(); renderLinks();
+    renderPosts(); renderProjects(); renderKb(); renderTools(); renderLinks();
     refreshStatus();
   } catch (e) {
     alert('写入失败：' + e.message);
@@ -1245,11 +1369,11 @@ $('#btn-discard-draft').addEventListener('click', async () => {
   if (!confirm('确定放弃全部草稿改动？磁盘上的文件不会受影响。')) return;
   Draft.clear();
   toast('已放弃草稿');
-  renderPosts(); renderProjects(); renderKb(); renderLinks();
+  renderPosts(); renderProjects(); renderKb(); renderTools(); renderLinks();
 });
 
 /* 其他编辑器的「取消」改为「返回列表」 */
-['#btn-cancel-project', '#btn-cancel-skill', '#btn-cancel-entry'].forEach(sel => {
+['#btn-cancel-project', '#btn-cancel-skill', '#btn-cancel-entry', '#btn-cancel-tool'].forEach(sel => {
   const el = $(sel);
   if (!el) return;
   el.textContent = '返回列表';

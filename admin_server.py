@@ -21,6 +21,7 @@ EDITABLE_FILES = {
     "posts/posts.json",
     "data/projects.json",
     "data/knowledge.json",
+    "data/tools.json",
     "links.html",
 }
 POST_FILE = re.compile(r"posts/[A-Za-z0-9][A-Za-z0-9_-]*\.md\Z")

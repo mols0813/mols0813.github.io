@@ -399,6 +399,69 @@
     }
   }
 
+  /* ---------------- 工具箱 ---------------- */
+  var toolsBox = document.getElementById('tools-groups');
+  if (toolsBox) {
+    loadJSON('data/tools.json').then(function (data) {
+      var groups = data.groups || [];
+      toolsBox.innerHTML = '';
+      if (!groups.length) {
+        toolsBox.appendChild(el('p', 'empty', '还没有添加工具。'));
+        return;
+      }
+      var frag = document.createDocumentFragment();
+      groups.forEach(function (group) {
+        if (!group || !group.tools || !group.tools.length) return;
+        var head = el('div', 'tools-group-head');
+        head.appendChild(el('h2', 'tools-group-title', group.name || '工具'));
+        if (group.desc) head.appendChild(el('p', 'tools-group-desc', group.desc));
+        frag.appendChild(head);
+
+        var ul = el('ul', 'tool-cards');
+        group.tools.forEach(function (t) {
+          var li = document.createElement('li');
+          li.className = 'tool-card';
+
+          var top = el('div', 'tool-card-top');
+          top.appendChild(el('span', 'tool-card-name', t.name || ''));
+          if (t.featured) top.appendChild(el('span', 'tool-flag', '常用'));
+          li.appendChild(top);
+
+          if (t.desc) li.appendChild(el('p', 'tool-card-desc', t.desc));
+
+          if (t.tags && t.tags.length) {
+            var chips = el('div', 'tool-tags');
+            t.tags.forEach(function (x) { chips.appendChild(el('span', 'chip', x)); });
+            li.appendChild(chips);
+          }
+
+          if (t.note) li.appendChild(el('p', 'tool-card-note', t.note));
+
+          if (t.file) {
+            var acts = el('div', 'tool-card-actions');
+            var dl = el('a', 'btn-download', '下载 ' + fileName(t.file));
+            dl.href = t.file;
+            dl.setAttribute('download', '');
+            acts.appendChild(dl);
+            var code = el('code', 'tool-file-path', t.file);
+            acts.appendChild(code);
+            li.appendChild(acts);
+          }
+
+          ul.appendChild(li);
+        });
+        frag.appendChild(ul);
+      });
+      toolsBox.appendChild(frag);
+    }).catch(function () {
+      showNotice(toolsBox, '工具数据加载失败。');
+    });
+  }
+
+  function fileName(path) {
+    return String(path).split('/').pop();
+  }
+
   /* ---------------- 项目页 ---------------- */
   var projectsBox = document.getElementById('projects-list');
   if (projectsBox) {

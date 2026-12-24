@@ -1,0 +1,64 @@
+{
+  "groups": [
+    {
+      "name": "固件与刷写",
+      "desc": "烧录、升级、批量刷机用的脚本",
+      "tools": [
+        {
+          "name": "RK3588 批量烧录脚本",
+          "desc": "调用 RKDevTool 批量升级固件，支持多板并行烧录与失败重试。",
+          "file": "tools/flash_rk3588.bat",
+          "note": "需要本机安装 RKDevTool v3.28，并按提示连接 Loader 模式。",
+          "tags": ["Windows", "RK3588"],
+          "featured": true
+        },
+        {
+          "name": "串口日志采集脚本",
+          "desc": "循环抓取串口输出并按时间戳存成日志，便于事后回溯。",
+          "file": "tools/serial_log.py",
+          "note": "依赖 pyserial：pip install pyserial",
+          "tags": ["跨平台", "Python"],
+          "featured": true
+        },
+        {
+          "name": "固件包校验脚本",
+          "desc": "校验升级包 CRC 与分区完整性，升级前先跑一遍避免刷坏。",
+          "file": "tools/verify_image.py",
+          "note": "对 Rockchip 的 .img / RKDevTool 导出的包做基本校验。",
+          "tags": ["跨平台", "Python"],
+          "featured": false
+        }
+      ]
+    },
+    {
+      "name": "调试上位机与工具",
+      "desc": "日常调通信、看波形、对参数的桌面小软件",
+      "tools": [
+        {
+          "name": "串口调试助手",
+          "desc": "多串口同时收发，支持定时发送、HEX 收发与原始日志落盘。",
+          "file": "tools/serial_debugger.py",
+          "note": "Tkinter + pyserial，免安装，Python 直接跑。",
+          "tags": ["Windows", "Python"],
+          "featured": true
+        },
+        {
+          "name": "编码器信号质量分析",
+          "desc": "导入采集到的 A/B 波形，算出正交度、周期抖动与丢数率。",
+          "file": "tools/encoder_analyzer.py",
+          "note": "读取 CSV 波形数据，输出误差统计图。",
+          "tags": ["跨平台", "Python"],
+          "featured": false
+        },
+        {
+          "name": "I2C 总线抓包与解码",
+          "desc": "解析逻辑分析仪导出的 I2C 抓包文件，还原设备地址与读写时序。",
+          "file": "tools/i2c_decoder.py",
+          "note": "支持 Saleae Logic 导出的 CSV。",
+          "tags": ["跨平台", "Python"],
+          "featured": false
+        }
+      ]
+    }
+  ]
+}
