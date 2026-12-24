@@ -120,6 +120,14 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
     </div>
   </div>
 
+  <!-- 草稿条 -->
+  <div class="bulk-bar hidden" id="draft-bar">
+    <span class="bulk-count" id="draft-info"></span>
+    <span class="spacer"></span>
+    <button class="btn small" id="btn-apply-draft">仅写入文件（不发布）</button>
+    <button class="btn small danger" id="btn-discard-draft">放弃草稿</button>
+  </div>
+
   <details class="help">
     <summary>使用说明</summary>
     <div>
@@ -137,8 +145,7 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
         <input type="text" id="publish-message" maxlength="200" placeholder="例如：新增一篇 FreeRTOS 笔记">
       </div>
       <button class="btn primary" id="btn-publish" disabled>提交并发布</button>
-    </div>
-    <p class="muted publish-status" id="git-status">正在检查本地改动…</p>
+    </div>    <p class="muted publish-status" id="git-status">正在检查本地改动…</p>
     <div class="publish-result hidden" id="publish-result">
       <p class="muted" id="publish-message-result"></p>
       <pre class="hidden" id="publish-log"></pre>
@@ -314,8 +321,10 @@ async function api(path, options = {}) {
 
 function updatePublishButton() {
   const btn = $('#btn-publish');
+  if (!btn) return;
+  const hasDraft = !Draft.isEmpty();
   btn.disabled = !online || publishing;
-  btn.textContent = publishing ? '正在发布…' : '提交并发布';
+  btn.textContent = publishing ? '正在发布…' : (hasDraft ? '提交并发布（含草稿）' : '提交并发布');
 }
 
 function updateGitStatus(status) {
@@ -354,16 +363,134 @@ async function checkBackend() {
   }
 }
 
-async function readF(path) {
-  return (await api('/api/file?path=' + encodeURIComponent(path))).content;
+/* ================= 草稿（暂存改动，统一发布） ================= */
+const DRAFT_KEY = 'jadepage.draft.v1';
+
+const Draft = {
+  data: null,
+  loaded: false,
+
+  load() {
+    if (this.loaded) return this.data;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      this.data = raw ? JSON.parse(raw) : null;
+    } catch (e) { this.data = null; }
+    this.loaded = true;
+    return this.data;
+  },
+
+  save() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(this.data)); } catch (e) {}
+    updateDraftBar();
+  },
+
+  clear() {
+    this.data = null;
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    updateDraftBar();
+  },
+
+  /* 取出某个文件的草稿内容（没有草稿则回退到磁盘内容） */
+  get(path, diskContent) {
+    const d = this.load();
+    if (d && typeof d[path] === 'string') return d[path];
+    return diskContent;
+  },
+
+  has(path) {
+    const d = this.load();
+    return !!(d && typeof d[path] === 'string');
+  },
+
+  set(path, content) {
+    const d = this.load() || {};
+    d[path] = content;
+    this.data = d;
+    this.save();
+  },
+
+  remove(path) {
+    const d = this.load();
+    if (!d) return;
+    delete d[path];
+    this.data = Object.keys(d).length ? d : null;
+    this.save();
+  },
+
+  paths() {
+    const d = this.load();
+    return d ? Object.keys(d) : [];
+  },
+
+  isEmpty() { return this.paths().length === 0; }
+};
+
+/* 草稿路径对应的显示名 */
+const DRAFT_LABELS = {
+  'posts/posts.json': '文章索引',
+  'data/projects.json': '项目',
+  'data/knowledge.json': '知识库',
+  'links.html': '导航链接'
+};
+
+const DELETED_KEY = 'posts/__deleted__';
+
+function updateDraftBar() {
+  const bar = $('#draft-bar');
+  if (!bar) return;
+  const paths = Draft.paths();
+  const pending = paths.filter(p => p !== DELETED_KEY);
+  const deleted = (Draft.load() && Draft.load()[DELETED_KEY]) || [];
+  if (!pending.length && !deleted.length) {
+    bar.classList.add('hidden');
+    updatePublishButton();
+    return;
+  }
+  bar.classList.remove('hidden');
+  const names = pending.slice(0, 4).map(p => DRAFT_LABELS[p] || p);
+  if (pending.length > 4) names.push('等 ' + pending.length + ' 处');
+  const delText = deleted.length ? ' · 待删文章 ' + deleted.length + ' 篇' : '';
+  $('#draft-info').textContent = '草稿中：' + names.join('、') + delText + '　—— 尚未写入文件，点「提交并发布」才会一起上线';
+  updatePublishButton();
 }
+
+async function readF(path) {
+  const disk = (await api('/api/file?path=' + encodeURIComponent(path))).content;
+  return Draft.get(path, disk);
+}
+/* 保存到草稿（不写磁盘，等发布时统一落盘） */
 async function writeF(path, text) {
-  await api('/api/file', { method: 'PUT', body: JSON.stringify({ path, content: text }) });
+  Draft.set(path, text);
   await refreshStatus();
+}
+/* 立即写入磁盘（仅发布流程内部使用） */
+async function writeFNow(path, text) {
+  await api('/api/file', { method: 'PUT', body: JSON.stringify({ path, content: text }) });
 }
 async function delF(path) {
   await api('/api/file?path=' + encodeURIComponent(path), { method: 'DELETE' });
   await refreshStatus();
+}
+/* 草稿中标记待删除的文章 */
+function markDeleted(slug) {
+  const d = Draft.load() || {};
+  const list = Array.isArray(d[DELETED_KEY]) ? d[DELETED_KEY] : [];
+  if (list.indexOf(slug) < 0) list.push(slug);
+  d[DELETED_KEY] = list;
+  Draft.data = d;
+  Draft.save();
+}
+function unmarkDeleted(slug) {
+  const d = Draft.load();
+  if (!d || !d[DELETED_KEY]) return;
+  d[DELETED_KEY] = d[DELETED_KEY].filter(s => s !== slug);
+  Draft.data = Object.keys(d).length ? d : null;
+  Draft.save();
+}
+function getDeletedList() {
+  const d = Draft.load();
+  return (d && d[DELETED_KEY]) || [];
 }
 async function loadJSON(path) { return JSON.parse(await readF(path)); }
 
@@ -395,12 +522,10 @@ async function renderPosts() {
       ).join('') + '</tbody></table>';
     buildBulkBar('posts-list', '删除选中文章', async (picked) => {
       const slugs = picked.map(i => idx.posts[i].slug);
-      for (const s of slugs) {
-        try { await delF('posts/' + s + '.md'); } catch (e) { /* 正文可能本来就不存在 */ }
-      }
+      slugs.forEach(markDeleted);
       idx.posts = idx.posts.filter(p => slugs.indexOf(p.slug) < 0);
       await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n');
-      toast('已删除 ' + slugs.length + ' 篇文章');
+      toast('已加入草稿：' + slugs.length + ' 篇文章待删除');
       renderPosts();
     });
   } catch (e) {
@@ -414,15 +539,13 @@ $('#posts-list').addEventListener('click', async e => {
   if (editBtn) await openPostEditor(editBtn.dataset.editPost);
   if (delBtn) {
     const slug = delBtn.dataset.delPost;
-    if (!confirm('确定删除文章 ' + slug + '？正文文件也会一起删除。')) return;
-    try {
-      await delF('posts/' + slug + '.md');
-      const idx = await loadJSON('posts/posts.json');
-      idx.posts = idx.posts.filter(p => p.slug !== slug);
-      await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n');
-      toast('已删除');
-      renderPosts();
-    } catch (err) { alert('删除失败：' + err.message); }
+    if (!confirm('确定删除文章 ' + slug + '？发布后正文文件会一起删除。')) return;
+    markDeleted(slug);
+    const idx = await loadJSON('posts/posts.json');
+    idx.posts = idx.posts.filter(p => p.slug !== slug);
+    await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n');
+    toast('已加入草稿，发布时生效');
+    renderPosts();
   }
 });
 
@@ -450,7 +573,11 @@ async function openPostEditor(slug) {
   ed.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-$('#btn-cancel-post').addEventListener('click', () => $('#post-editor').classList.add('hidden'));
+/* 「返回列表」：草稿保留，只收起编辑器 */
+$('#btn-cancel-post').addEventListener('click', () => {
+  $('#post-editor').classList.add('hidden');
+  toast('已返回列表（草稿仍在，可继续编辑其它内容）');
+});
 
 $('#btn-save-post').addEventListener('click', async () => {
   const title = $('#post-title').value.trim();
@@ -473,7 +600,7 @@ $('#btn-save-post').addEventListener('click', async () => {
   idx.posts.sort((a, b) => String(b.date).localeCompare(String(a.date)));
   await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n');
   $('#post-editor').classList.add('hidden');
-  toast('已保存 posts/' + slug + '.md');
+  toast('已存入草稿：' + slug + '（发布后生效）');
   renderPosts();
 });
 
@@ -1005,20 +1132,51 @@ async function saveLinksNow() {
   await writeF('links.html', newHtml);
 }
 
+/* ---------- 草稿落盘 ---------- */
+/* 把草稿内容写入磁盘文件（发布前调用） */
+async function applyDraft() {
+  const d = Draft.load();
+  if (!d) return 0;
+  let count = 0;
+
+  // 1) 先写普通文件
+  for (const path of Object.keys(d)) {
+    if (path === DELETED_KEY) continue;
+    if (typeof d[path] !== 'string') continue;
+    await writeFNow(path, d[path]);
+    count++;
+  }
+
+  // 2) 再删标记为删除的文章正文
+  for (const slug of (d[DELETED_KEY] || [])) {
+    try {
+      await api('/api/file?path=' + encodeURIComponent('posts/' + slug + '.md'), { method: 'DELETE' });
+    } catch (e) { /* 正文本来就不存在时忽略 */ }
+  }
+
+  return count;
+}
+
 /* ---------- 发布 ---------- */
 async function publishSite() {
   if (!online || publishing) return;
   if (document.querySelector('.card[id$="-editor"]:not(.hidden)')) {
-    alert('请先保存或取消当前编辑，再发布。');
+    alert('请先点「返回列表」收起当前编辑，再发布。');
     return;
   }
   publishing = true;
   updatePublishButton();
+  updateDraftBar();
   $('#publish-result').classList.remove('hidden');
-  $('#publish-message-result').textContent = '正在提交并推送到 GitHub，请不要关闭本地服务…';
+  $('#publish-message-result').textContent = '正在写入草稿并提交到 GitHub，请不要关闭本地服务…';
   $('#publish-message-result').className = 'muted';
   $('#publish-log').classList.add('hidden');
   try {
+    // 先把草稿落盘
+    const applied = await applyDraft();
+    if (applied) {
+      $('#publish-message-result').textContent = '草稿已写入 ' + applied + ' 个文件，正在提交并推送…';
+    }
     const data = await api('/api/publish', {
       method: 'POST',
       body: JSON.stringify({ message: $('#publish-message').value.trim() })
@@ -1031,7 +1189,11 @@ async function publishSite() {
     }
     if (data.published) {
       $('#publish-message').value = '';
+      Draft.clear();
       toast('已提交并推送，网站稍后更新');
+      renderPosts();
+      renderProjects();
+      renderKb();
     } else {
       toast('没有待发布的改动');
     }
@@ -1047,6 +1209,7 @@ async function publishSite() {
   } finally {
     publishing = false;
     updatePublishButton();
+    updateDraftBar();
     refreshStatus();
   }
 }
@@ -1057,7 +1220,58 @@ $('#btn-publish').addEventListener('click', publishSite);
 $('#publish-message').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !$('#btn-publish').disabled) publishSite();
 });
+
+/* 仅写入文件，不提交推送 */
+$('#btn-apply-draft').addEventListener('click', async () => {
+  if (!online) return;
+  const btn = $('#btn-apply-draft');
+  btn.disabled = true;
+  try {
+    const n = await applyDraft();
+    Draft.clear();
+    toast(n ? '已写入 ' + n + ' 个文件（未发布）' : '没有需要写入的草稿');
+    renderPosts(); renderProjects(); renderKb(); renderLinks();
+    refreshStatus();
+  } catch (e) {
+    alert('写入失败：' + e.message);
+  } finally {
+    btn.disabled = false;
+    updateDraftBar();
+  }
+});
+
+/* 放弃草稿，回到磁盘上的内容 */
+$('#btn-discard-draft').addEventListener('click', async () => {
+  if (!confirm('确定放弃全部草稿改动？磁盘上的文件不会受影响。')) return;
+  Draft.clear();
+  toast('已放弃草稿');
+  renderPosts(); renderProjects(); renderKb(); renderLinks();
+});
+
+/* 其他编辑器的「取消」改为「返回列表」 */
+['#btn-cancel-project', '#btn-cancel-skill', '#btn-cancel-entry'].forEach(sel => {
+  const el = $(sel);
+  if (!el) return;
+  el.textContent = '返回列表';
+  el.addEventListener('click', () => {
+    el.closest('.card').classList.add('hidden');
+    toast('已返回列表（草稿仍在，可继续编辑其它内容）');
+  });
+});
+
+/* 键盘快捷键：Ctrl+S 存入草稿，Esc 返回列表 */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const open = document.querySelector('.card[id$="-editor"]:not(.hidden)');
+    if (open) {
+      open.classList.add('hidden');
+      toast('已返回列表（草稿仍在）');
+    }
+  }
+});
+
 checkBackend();
+updateDraftBar();
 </script>
 </body>
 </html>
