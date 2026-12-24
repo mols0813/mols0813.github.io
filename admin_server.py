@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -252,18 +253,106 @@ class AdminHandler(SimpleHTTPRequestHandler):
         sys.stderr.write("[内容管理] " + (fmt % args) + "\n")
 
 
+def port_owners(port):
+    """返回占用指定端口的进程 PID 列表（Windows）。"""
+    pids = []
+    try:
+        out = subprocess.run(
+            ["netstat", "-ano", "-p", "tcp"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, encoding="utf-8", errors="replace", timeout=15,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return pids
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) < 5 or parts[0].upper() != "TCP":
+            continue
+        local = parts[1]
+        if not local.endswith(":" + str(port)):
+            continue
+        if parts[3].upper() != "LISTENING":
+            continue
+        try:
+            pids.append(int(parts[4]))
+        except ValueError:
+            continue
+    return pids
+
+
+def process_command_line(pid):
+    """取进程命令行；优先 wmic，失败则用 PowerShell。"""
+    try:
+        out = subprocess.run(
+            ["wmic", "process", "where", f"ProcessId={pid}", "get", "CommandLine"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, encoding="utf-8", errors="replace", timeout=15,
+        ).stdout
+        if out and "admin_server" in out:
+            return out
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-Command",
+             f"(Get-CimInstance Win32_Process -Filter \"ProcessId={pid}\").CommandLine"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, encoding="utf-8", errors="replace", timeout=25,
+        ).stdout
+        return out or ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def kill_stale_servers(port):
+    """结束占用端口的旧版内容管理服务（只杀 python 的 admin_server.py）。"""
+    killed = []
+    for pid in port_owners(port):
+        if pid == os.getpid():
+            continue
+        if "admin_server" not in process_command_line(pid):
+            continue  # 不是内容管理服务，不动它
+        try:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+            killed.append(pid)
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return killed
+
+
 def create_server(host, port, tries=12):
-    """绑定端口；被占用时自动向后寻找可用端口。"""
+    """绑定端口；优先用标准端口，被占用时提示并改用备用端口。"""
     last = None
-    for offset in range(tries):
-        candidate = port + offset
+    for attempt in range(tries):
+        candidate = port + attempt
         try:
             server = ThreadingHTTPServer((host, candidate), AdminHandler)
+            # Windows 允许 SO_REUSEADDR：即使端口已被别的进程监听，也可能绑定成功。
+            # 这里探测一下端口是否真由本进程独享，避免请求落到旧服务上。
+            if attempt == 0 and not port_is_free(candidate):
+                server.server_close()
+                print(f"注意：端口 {candidate} 已被另一个服务占用（可能是之前打开的编辑台）。")
+                print("请关闭那个窗口后重新运行本脚本；否则功能会异常。")
+                last = OSError(f"port {candidate} in use")
+                continue
             return server, candidate
         except OSError as exc:
             last = exc
             continue
     raise SystemExit(f"端口 {port}~{port + tries - 1} 都被占用，无法启动：{last}")
+
+
+def port_is_free(port):
+    """探测端口是否真的空闲（用一次真实连接判断）。"""
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.4)
+        try:
+            s.connect((HOST, port))
+        except OSError:
+            return True
+    return False
 
 
 def main():
@@ -272,7 +361,7 @@ def main():
     print("内容管理已启动：" + url)
     print("编辑、保存和发布都在网页内完成；关闭本窗口即可停止服务。")
     if actual_port != PORT:
-        print(f"注意：端口 {PORT} 已被占用（可能是旧的服务还在运行），已自动改用 {actual_port}。")
+        print(f"注意：端口 {PORT} 被其它程序占用，已自动改用 {actual_port}。")
         print("如果页面功能异常，请关闭之前的服务窗口后重新运行本脚本。")
     if "--no-browser" not in sys.argv:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

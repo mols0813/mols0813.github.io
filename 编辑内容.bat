@@ -20,20 +20,13 @@ if errorlevel 1 (
   exit /b 1
 )
 
-netstat -ano | findstr /c:":8123" | findstr "LISTENING" >nul 2>nul
-if not errorlevel 1 (
-  echo.
-  echo [提示] 内容管理服务已经在运行，直接打开页面。
-  echo.
-  start "" http://127.0.0.1:8123/admin.html
-  timeout /t 3 >nul
-  exit /b 0
-)
-
+REM ---------------------------------------------------------------
+REM 启动内容管理服务。Python 会自动挑选可用端口并打开浏览器页面。
+REM 如果之前的服务还开着，它会自动改用 8124/8125... 并给出提示。
+REM ---------------------------------------------------------------
 echo.
-echo 内容管理地址:  http://127.0.0.1:8123/admin.html
-echo 编辑、保存、提交和发布都在网页内完成。
-echo 停止服务:      关闭本窗口
+echo 正在启动内容管理服务，编辑、保存、提交和发布都在网页内完成。
+echo 停止服务: 关闭本窗口
 echo.
 
 python "%~dp0admin_server.py"

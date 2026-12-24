@@ -127,14 +127,6 @@
       "level": 1,
       "status": "todo",
       "note": "JD 要求；lspci→dmesg→LTSSM 排查路径待建"
-    },
-    {
-      "name": "DDR 控制器",
-      "domain": "hetero",
-      "layer": 1,
-      "level": 1,
-      "status": "todo",
-      "note": "JD 要求；初始化 bin 角色与时序参数概念待补"
     }
   ],
   "entries": [

@@ -83,6 +83,24 @@ tr:last-child td { border-bottom:none; }
 .bulk-bar .spacer { flex:1; }
 .bulk-bar.hidden { display:none; }
 
+.service-note {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border: 1px solid #e0a94a;
+  background: rgba(224, 169, 74, .13);
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--fg);
+  line-height: 1.65;
+}
+
+.service-note b { color: #b07d1c; }
+.service-note code {
+  background: var(--bg-soft); padding: 1px 6px; border-radius: 5px;
+  font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+}
+.service-note.hidden { display: none; }
+
 .checkbox-cell { width:30px; text-align:center; padding-right:0 !important; }
 
 input[type=checkbox].row-check {
@@ -127,6 +145,9 @@ code { background:var(--bg-soft); padding:1px 6px; border-radius:5px; font-famil
     <button class="btn small" id="btn-apply-draft">仅写入文件（不发布）</button>
     <button class="btn small danger" id="btn-discard-draft">放弃草稿</button>
   </div>
+
+  <!-- 服务版本提示 -->
+  <p class="service-note hidden" id="service-note"></p>
 
   <details class="help">
     <summary>使用说明</summary>
@@ -383,6 +404,8 @@ async function checkBackend() {
     updatePublishButton();
     $('#gate').classList.add('hidden');
     openTab($('.tabs button.active').dataset.tab);
+    // 探测服务端是否支持新的可编辑文件（老版本服务会拒绝）
+    probeEditableSupport();
   } catch (e) {
     online = false;
     updatePublishButton();
@@ -392,6 +415,20 @@ async function checkBackend() {
     $('#gate-message').textContent = '请双击项目里的「编辑内容.bat」，再使用自动打开的 http://127.0.0.1:8123/admin.html。当前错误：' + e.message;
   } finally {
     $('#btn-retry').disabled = false;
+  }
+}
+
+/* 检查本地服务是否是新版本（支持 tools.json / tools.html） */
+async function probeEditableSupport() {
+  const note = $('#service-note');
+  if (!note) return;
+  try {
+    await api('/api/file?path=' + encodeURIComponent('data/tools.json'));
+    note.classList.add('hidden');
+  } catch (e) {
+    note.classList.remove('hidden');
+    note.innerHTML = '⚠ 当前运行的本地服务是<b>旧版本</b>，部分内容读不出来。' +
+      '请<b>关闭之前的服务窗口</b>，然后重新双击 <code>启动编辑台.bat</code>（会打开新的 8124 端口）。';
   }
 }
 
