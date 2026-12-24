@@ -650,6 +650,11 @@
       /* 知识条目：前端检索 */
       if (kbBox) {
         var entries = data.entries || [];
+        var postSlugs = {};   // 已有文章 slug 集合，用于过滤失效的关联链接
+        loadPosts().then(function (list) {
+          list.forEach(function (p) { postSlugs[p.slug] = true; });
+          render();
+        }).catch(function () { render(); });
         var input = document.getElementById('kb-search');
         var countBox = document.getElementById('kb-count');
         var allTagBox = document.getElementById('kb-tags');
@@ -712,9 +717,15 @@
               li.appendChild(nx);
             }
             if (en.link && String(en.link).indexOf('post:') === 0) {
-              var a = el('a', 'kb-card-link', '相关文章 →');
-              a.href = postHref(String(en.link).slice(5));
-              li.appendChild(a);
+              var slug = String(en.link).slice(5);
+              // 文章已删除时不显示死链
+              if (!postSlugs[slug]) {
+                li.appendChild(el('span', 'kb-card-deadlink', '关联文章已删除'));
+              } else {
+                var a = el('a', 'kb-card-link', '相关文章 →');
+                a.href = postHref(slug);
+                li.appendChild(a);
+              }
             }
             ul.appendChild(li);
           });
