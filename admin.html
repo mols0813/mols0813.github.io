@@ -387,11 +387,22 @@ async function renderPosts() {
   try {
     const idx = await loadJSON('posts/posts.json');
     if (!idx.posts.length) { box.innerHTML = '<p class="empty">还没有文章，点下面「写新文章」。</p>'; return; }
-    box.innerHTML = '<table><thead><tr><th>日期</th><th>标题</th><th>slug</th><th>标签</th><th></th></tr></thead><tbody>' +
-      idx.posts.map(p =>
-        '<tr><td class="mono">' + esc(p.date) + '</td><td>' + esc(p.title) + '</td><td class="mono">' + esc(p.slug) + '</td><td class="muted">' + esc((p.tags || []).join(' · ')) + '</td>' +
+    box.innerHTML = '<table><thead><tr><th class="checkbox-cell"></th><th>日期</th><th>标题</th><th>slug</th><th>标签</th><th></th></tr></thead><tbody>' +
+      idx.posts.map((p, i) =>
+        '<tr><td class="checkbox-cell"><input type="checkbox" class="row-check" data-post-check="' + i + '"></td>' +
+        '<td class="mono">' + esc(p.date) + '</td><td>' + esc(p.title) + '</td><td class="mono">' + esc(p.slug) + '</td><td class="muted">' + esc((p.tags || []).join(' · ')) + '</td>' +
         '<td class="inline-actions"><button class="btn small" data-edit-post="' + esc(p.slug) + '">编辑</button><button class="btn small danger" data-del-post="' + esc(p.slug) + '">删除</button></td></tr>'
       ).join('') + '</tbody></table>';
+    buildBulkBar('posts-list', '删除选中文章', async (picked) => {
+      const slugs = picked.map(i => idx.posts[i].slug);
+      for (const s of slugs) {
+        try { await delF('posts/' + s + '.md'); } catch (e) { /* 正文可能本来就不存在 */ }
+      }
+      idx.posts = idx.posts.filter(p => slugs.indexOf(p.slug) < 0);
+      await writeF('posts/posts.json', JSON.stringify(idx, null, 2) + '\n');
+      toast('已删除 ' + slugs.length + ' 篇文章');
+      renderPosts();
+    });
   } catch (e) {
     box.innerHTML = '<p class="empty">读取 posts/posts.json 失败：' + esc(e.message) + '</p>';
   }
@@ -471,6 +482,10 @@ function buildBulkBar(hostId, label, onDelete) {
   const host = document.getElementById(hostId);
   if (!host) return null;
 
+  // 去重：同一容器只保留一个工具条
+  const old = host.querySelector(':scope > .bulk-bar');
+  if (old) old.remove();
+
   const bar = document.createElement('div');
   bar.className = 'bulk-bar';
   bar.innerHTML =
@@ -503,10 +518,15 @@ function buildBulkBar(hostId, label, onDelete) {
     refresh();
   });
 
-  host.addEventListener('change', e => {
-    if (e.target.classList.contains('row-check')) refresh();
-  });
-
+  if (!host._bulkBound) {
+    host._bulkBound = true;
+    host.addEventListener('change', e => {
+      if (e.target.classList.contains('row-check')) {
+        const api = host._bulkApi;
+        if (api) api.refresh();
+      }
+    });
+  }
   delBtn.addEventListener('click', async () => {
     const boxes = checks();
     const picked = [];
@@ -521,7 +541,8 @@ function buildBulkBar(hostId, label, onDelete) {
     }
   });
 
-  return { refresh: refresh, bar: bar };
+  host._bulkApi = { refresh: refresh, bar: bar };
+  return host._bulkApi;
 }
 
 /* ================= 拖拽排序通用组件 ================= */
@@ -589,13 +610,22 @@ async function renderProjects() {
     const data = await loadJSON('data/projects.json');
     if (!data.projects.length) { box.innerHTML = '<p class="empty">还没有项目。</p>'; return; }
     box.innerHTML = '<p class="drag-hint">拖动左侧手柄可调整顺序，顺序决定前台显示先后，保存后生效。</p>' +
-      '<table class="sortable"><thead><tr><th class="drag-col"></th><th>名称</th><th>状态</th><th>描述</th><th>首页精选</th><th></th></tr></thead><tbody>' +
+      '<table class="sortable"><thead><tr><th class="checkbox-cell"></th><th class="drag-col"></th><th>名称</th><th>状态</th><th>描述</th><th>首页精选</th><th></th></tr></thead><tbody>' +
       data.projects.map((p, i) =>
         '<tr draggable="true" data-idx="' + i + '">' +
+        '<td class="checkbox-cell"><input type="checkbox" class="row-check" data-project-check="' + i + '"></td>' +
         '<td class="drag-col"><span class="drag-handle" title="拖动排序">⋮⋮</span></td>' +
         '<td><b>' + esc(p.name) + '</b></td><td class="muted">' + esc(p.status || '') + '</td><td class="muted">' + esc(p.desc || '') + '</td><td>' + (p.featured ? '✓' : '') + '</td>' +
         '<td class="inline-actions"><button class="btn small" data-edit-project="' + i + '">编辑</button><button class="btn small danger" data-del-project="' + i + '">删除</button></td></tr>'
       ).join('') + '</tbody></table>';
+    buildBulkBar('projects-list', '删除选中项目', async (picked) => {
+      const data2 = await loadJSON('data/projects.json');
+      const set = new Set(picked);
+      data2.projects = data2.projects.filter((_, i) => !set.has(i));
+      await writeF('data/projects.json', JSON.stringify(data2, null, 2) + '\n');
+      toast('已删除 ' + picked.length + ' 个项目');
+      renderProjects();
+    });
     enableDragSort(box, 'tbody tr', (from, to) => {
       const data2 = loadJSON('data/projects.json');
       return data2.then(d => {
@@ -680,9 +710,10 @@ async function renderKb() {
     const sk = $('#skills-list');
     if (kbData.skills.length) {
       sk.innerHTML = '<p class="drag-hint">拖动手柄调整顺序——顺序决定前台技能栈的显示先后（按域分组，组内按此顺序）。</p>' +
-        '<table class="sortable"><thead><tr><th class="drag-col"></th><th>名称</th><th>域</th><th>层次</th><th>熟练</th><th>状态</th><th>说明</th><th></th></tr></thead><tbody>' +
+        '<table class="sortable"><thead><tr><th class="checkbox-cell"></th><th class="drag-col"></th><th>名称</th><th>域</th><th>层次</th><th>熟练</th><th>状态</th><th>说明</th><th></th></tr></thead><tbody>' +
         kbData.skills.map((s, i) =>
           '<tr draggable="true" data-idx="' + i + '">' +
+          '<td class="checkbox-cell"><input type="checkbox" class="row-check" data-skill-check="' + i + '"></td>' +
           '<td class="drag-col"><span class="drag-handle" title="拖动排序">⋮⋮</span></td>' +
           '<td><b>' + esc(s.name) + '</b></td>' +
           '<td class="muted">' + esc(DOMAIN_NAMES[s.domain] || s.domain || '') + '</td>' +
@@ -701,14 +732,22 @@ async function renderKb() {
           renderKb();
         });
       });
+      buildBulkBar('skills-list', '删除选中技能', async (picked) => {
+        const set = new Set(picked);
+        kbData.skills = kbData.skills.filter((_, i) => !set.has(i));
+        await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
+        toast('已删除 ' + picked.length + ' 个技能');
+        renderKb();
+      });
     } else {
       sk.innerHTML = '<p class="empty">还没有技能。</p>';
     }
     const en = $('#entries-list');
     en.innerHTML = kbData.entries.length
-      ? '<table><thead><tr><th>标题（问题）</th><th>域</th><th>层次</th><th>状态</th><th>答案</th><th>下一步</th><th></th></tr></thead><tbody>' +
+      ? '<table><thead><tr><th class="checkbox-cell"></th><th>标题（问题）</th><th>域</th><th>层次</th><th>状态</th><th>答案</th><th>下一步</th><th></th></tr></thead><tbody>' +
         kbData.entries.map((en2, i) =>
-          '<tr><td><b>' + esc(en2.title) + '</b></td>' +
+          '<tr><td class="checkbox-cell"><input type="checkbox" class="row-check" data-entry-check="' + i + '"></td>' +
+          '<td><b>' + esc(en2.title) + '</b></td>' +
           '<td class="muted">' + esc(DOMAIN_NAMES[en2.domain] || '') + '</td>' +
           '<td class="muted">' + esc(en2.layer != null ? LAYER_NAMES[Math.min(3, en2.layer)] : '') + '</td>' +
           '<td class="muted">' + esc(STATUS_NAMES[en2.status] || '') + '</td>' +
@@ -717,6 +756,13 @@ async function renderKb() {
           '<td class="inline-actions"><button class="btn small" data-edit-entry="' + i + '">编辑</button><button class="btn small danger" data-del-entry="' + i + '">删除</button></td></tr>'
         ).join('') + '</tbody></table>'
       : '<p class="empty">还没有知识条目。</p>';
+    buildBulkBar('entries-list', '删除选中条目', async (picked) => {
+      const set = new Set(picked);
+      kbData.entries = kbData.entries.filter((_, i) => !set.has(i));
+      await writeF('data/knowledge.json', JSON.stringify(kbData, null, 2) + '\n');
+      toast('已删除 ' + picked.length + ' 个条目');
+      renderKb();
+    });
   } catch (e) {
     $('#skills-list').innerHTML = '<p class="empty">读取失败：' + esc(e.message) + '</p>';
     $('#entries-list').innerHTML = '';
@@ -846,6 +892,7 @@ async function renderLinks() {
       '<div class="field" style="flex:0 0 auto;justify-content:flex-end"><label>&nbsp;</label><button class="btn small danger" data-del-group="' + gi + '">删除分组</button></div></div>' +
       (g.links || []).map((l, li) =>
         '<div class="row" data-link="' + li + '">' +
+        '<div class="field" style="flex:0 0 26px;justify-content:center"><label>&nbsp;</label><input type="checkbox" class="row-check" data-link-check="' + gi + ':' + li + '"></div>' +
         '<div class="field" style="flex:0 0 160px"><label>名称</label><input type="text" class="l-name" value="' + esc(l.name) + '"></div>' +
         '<div class="field" style="flex:2"><label>网址</label><input type="url" class="l-url" value="' + esc(l.url) + '"></div>' +
         '<div class="field"><label>说明</label><input type="text" class="l-desc" value="' + esc(l.desc || '') + '"></div>' +
@@ -855,6 +902,29 @@ async function renderLinks() {
       '<div style="margin-top:8px"><button class="btn small" data-add-link="' + gi + '">＋ 加链接</button></div>' +
       '</div>'
     ).join('');
+    buildBulkBar('links-list', '删除选中链接', async (picked) => {
+      // picked 是 DOM 顺序的索引 -> 映射回 "组:链接" 复合键
+      const keys = Array.from(document.querySelectorAll('#links-list [data-link-check]'))
+        .filter(el => el.checked)
+        .map(el => el.dataset.linkCheck);
+      if (!keys.length) return;
+      if (!confirm('确定删除选中的 ' + keys.length + ' 条链接？')) return;
+      collectLinks();
+      const byGroup = {};
+      keys.forEach(k => {
+        const [gi, li] = k.split(':').map(Number);
+        (byGroup[gi] = byGroup[gi] || []).push(li);
+      });
+      Object.keys(byGroup).forEach(gi => {
+        const g = linksData.json.groups[+gi];
+        if (!g) return;
+        g.links = g.links.filter((_, li) => byGroup[gi].indexOf(li) < 0);
+      });
+      linksData.json.groups = linksData.json.groups.filter(g => g.links && g.links.length);
+      await saveLinksNow();
+      toast('已删除 ' + keys.length + ' 条链接');
+      renderLinks();
+    });
   } catch (e) {
     box.innerHTML = '<p class="empty">读取失败：' + esc(e.message) + '</p>';
   }
@@ -902,6 +972,7 @@ function renderLinksFromData() {
     '<div class="field" style="flex:0 0 auto;justify-content:flex-end"><label>&nbsp;</label><button class="btn small danger" data-del-group="' + gi + '">删除分组</button></div></div>' +
     (g.links || []).map((l, li) =>
       '<div class="row" data-link="' + li + '">' +
+      '<div class="field" style="flex:0 0 26px;justify-content:center"><label>&nbsp;</label><input type="checkbox" class="row-check" data-link-check="' + gi + ':' + li + '"></div>' +
       '<div class="field" style="flex:0 0 160px"><label>名称</label><input type="text" class="l-name" value="' + esc(l.name) + '"></div>' +
       '<div class="field" style="flex:2"><label>网址</label><input type="url" class="l-url" value="' + esc(l.url) + '"></div>' +
       '<div class="field"><label>说明</label><input type="text" class="l-desc" value="' + esc(l.desc || '') + '"></div>' +
@@ -918,18 +989,21 @@ $('#btn-add-group').addEventListener('click', () => {
   renderLinksFromData();
 });
 $('#btn-save-links').addEventListener('click', async () => {
-  // 收集当前 DOM 的值
   collectLinks();
   linksData.json.groups = linksData.json.groups.filter(g => g.links && g.links.length);
+  await saveLinksNow();
+  toast('links.html 已保存');
+  renderLinks();
+});
+
+async function saveLinksNow() {
   const jsonText = JSON.stringify(linksData.json, null, 2);
   const newHtml = linksData.html.replace(
     /(<script id="nav-data" type="application\/json">)[\s\S]*?(<\/script>)/,
     '$1\n' + jsonText.replace(/\$/g, '$$$$') + '\n  $2'
   );
   await writeF('links.html', newHtml);
-  toast('links.html 已保存');
-  renderLinks();
-});
+}
 
 /* ---------- 发布 ---------- */
 async function publishSite() {
