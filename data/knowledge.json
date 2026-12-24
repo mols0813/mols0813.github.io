@@ -41,36 +41,12 @@
   },
   "skills": [
     {
-      "name": "正交编码/ABZ",
-      "domain": "measure",
-      "layer": 3,
-      "level": 5,
-      "status": "solid",
-      "note": "四倍频计数、方向判定、Z 基准、长线驱动，量产实做"
-    },
-    {
-      "name": "BiSS-C 协议",
-      "domain": "measure",
+      "name": "版本纪律与 Git 流",
+      "domain": "system",
       "layer": 3,
       "level": 4,
       "status": "solid",
-      "note": "23bit 输出实现，CRC/时序在 FPGA 端落地"
-    },
-    {
-      "name": "CORDIC 与位移解算",
-      "domain": "measure",
-      "layer": 2,
-      "level": 4,
-      "status": "learning",
-      "note": "会实现会调参；原理推导和误差上界分析还讲不透"
-    },
-    {
-      "name": "误差补偿闭环",
-      "domain": "measure",
-      "layer": 3,
-      "level": 5,
-      "status": "solid",
-      "note": "标定→Flash 查表→索引补偿，测试台闭环投产"
+      "note": "release 分支+cherry-pick，commit 规范在用"
     },
     {
       "name": "MCU 外设与寄存器",
@@ -97,22 +73,6 @@
       "note": "STOP 19μA 实绩，唤醒链与测量方法完整"
     },
     {
-      "name": "Bootloader/IAP",
-      "domain": "embedded",
-      "layer": 3,
-      "level": 4,
-      "status": "solid",
-      "note": "串口 IAP+校验+回滚；对应 U-Boot 的映射是学习锚"
-    },
-    {
-      "name": "FreeRTOS/RTOS",
-      "domain": "embedded",
-      "layer": 2,
-      "level": 3,
-      "status": "learning",
-      "note": "用过队列/任务；调度器源码级理解空白"
-    },
-    {
       "name": "Linux 系统与内核",
       "domain": "embedded",
       "layer": 1,
@@ -135,14 +95,6 @@
       "level": 2,
       "status": "learning",
       "note": "做过根文件系统制作，Buildroot 体系化使用中"
-    },
-    {
-      "name": "FPGA+ARM 异构分工",
-      "domain": "hetero",
-      "layer": 3,
-      "level": 5,
-      "status": "solid",
-      "note": "GW1N+GD32 量产：采集放 PL、解算放 PS 的分工经验"
     },
     {
       "name": "FPGA IP 核应用",
@@ -183,54 +135,6 @@
       "level": 1,
       "status": "todo",
       "note": "JD 要求；初始化 bin 角色与时序参数概念待补"
-    },
-    {
-      "name": "USB 协议栈",
-      "domain": "hetero",
-      "layer": 1,
-      "level": 2,
-      "status": "todo",
-      "note": "会用设备；枚举过程与描述符机制模糊"
-    },
-    {
-      "name": "仪器定位（示波器/逻辑分析仪）",
-      "domain": "system",
-      "layer": 3,
-      "level": 5,
-      "status": "solid",
-      "note": "毛刺触发/脉宽触发/地线谐振，日常排障主力"
-    },
-    {
-      "name": "PCB 与信号完整性",
-      "domain": "system",
-      "layer": 3,
-      "level": 4,
-      "status": "solid",
-      "note": "六层高速板自画；SI 理论（回流路径/阻抗）系统性欠账"
-    },
-    {
-      "name": "版本纪律与 Git 流",
-      "domain": "system",
-      "layer": 3,
-      "level": 4,
-      "status": "solid",
-      "note": "release 分支+cherry-pick，commit 规范在用"
-    },
-    {
-      "name": "可靠性验证",
-      "domain": "system",
-      "layer": 3,
-      "level": 4,
-      "status": "solid",
-      "note": "高低温/跌电/拷机/看门狗回滚，量产项目走全"
-    },
-    {
-      "name": "ATE/芯片测试语境",
-      "domain": "system",
-      "layer": 1,
-      "level": 1,
-      "status": "todo",
-      "note": "目标行业黑话：CP/FT/vector/index time 待补"
     }
   ],
   "entries": [
@@ -307,15 +211,6 @@
       "next": "先读 AXI4-Lite 握手时序，对照 SPI 主从时序写一篇「同构对比」笔记；有条件再做 Zynq Vivado 例程。"
     },
     {
-      "title": "PCIe 设备「消失」时，lspci/dmesg/LTSSM 各自告诉你什么？",
-      "domain": "hetero",
-      "layer": 0,
-      "status": "todo",
-      "anchor": "无；从「I2C 总线卡死排查」方法论迁移：先看枚举（地址）、再看初始化日志、最后看物理层",
-      "answer": "",
-      "next": "RK3588 接 NVMe：lspci 枚举→热拔插→读 dmesg 的 AER/链路训练日志，整理三层定位法。"
-    },
-    {
       "title": "DDR 初始化为什么由固定 bin 完成？训练失败在现象上长什么样？",
       "domain": "hetero",
       "layer": 0,
@@ -323,31 +218,6 @@
       "anchor": "无；从「Flash 等待周期随主频调整」经验迁移：存储器初始化依赖时序参数",
       "answer": "",
       "next": "读 RK U-Boot 的 DDR init 调用链，搞清 bin 的角色；故意配错参数观察启动失败现象。"
-    },
-    {
-      "title": "六层板的回流路径设计，固件时序为什么和它有关？",
-      "domain": "system",
-      "layer": 0,
-      "status": "learning",
-      "anchor": "六层高速板自画自调；SI 理论缺系统学习",
-      "answer": "",
-      "next": "以自己画过的板为标本：找出 DDR/晶振区回流路径，用示波器对比走线长短对建立保持余量的影响，写一页。"
-    },
-    {
-      "title": "看门狗喂在主循环 vs 中断里，为什么一个有效一个等于没喂？",
-      "domain": "system",
-      "layer": 0,
-      "status": "solid",
-      "answer": "喂狗点必须覆盖「主循环最深处」：若在中断里喂，主循环死锁时中断照常跑，狗永远不饿——保护失效。窗口看门狗进一步限制喂狗时间窗。",
-      "next": ""
-    },
-    {
-      "title": "Flash 参数存储怎么抗掉电半写？磨损均衡的最小实现是什么？",
-      "domain": "system",
-      "layer": 0,
-      "status": "solid",
-      "answer": "追加+序号代替原地改，CRC 校验识别半写页；磨损均衡最小实现是双区轮换+版本号，寿命翻倍。已在量产参数存储中落地。",
-      "next": ""
     }
   ]
 }

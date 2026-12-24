@@ -64,6 +64,33 @@ tr:last-child td { border-bottom:none; }
 .hidden { display:none !important; }
 .inline-actions { display:flex; gap:6px; }
 .drag-hint { font-size:12.5px; color:var(--muted); margin:0 0 10px; }
+
+/* ---------- 批量选择工具条 ---------- */
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.bulk-bar .bulk-count { font-size:13px; color:var(--muted); }
+.bulk-bar .bulk-count b { color: var(--fg); }
+.bulk-bar .spacer { flex:1; }
+.bulk-bar.hidden { display:none; }
+
+.checkbox-cell { width:30px; text-align:center; padding-right:0 !important; }
+
+input[type=checkbox].row-check {
+  width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); margin:0; vertical-align:middle;
+}
+
+.bulk-bar input[type=checkbox].check-all { width:15px; height:15px; cursor:pointer; accent-color:var(--accent); margin:0 5px 0 0; vertical-align:middle; }
+
 table.sortable tbody tr { cursor: default; }
 table.sortable tbody tr.dragging { opacity:.4; }
 table.sortable tbody tr.drag-over td { border-top:2px solid var(--accent); }
@@ -438,6 +465,64 @@ $('#btn-save-post').addEventListener('click', async () => {
   toast('已保存 posts/' + slug + '.md');
   renderPosts();
 });
+
+/* ================= 批量选择通用组件 ================= */
+function buildBulkBar(hostId, label, onDelete) {
+  const host = document.getElementById(hostId);
+  if (!host) return null;
+
+  const bar = document.createElement('div');
+  bar.className = 'bulk-bar';
+  bar.innerHTML =
+    '<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer">' +
+    '<input type="checkbox" class="check-all"> 全选</label>' +
+    '<span class="bulk-count">已选 <b>0</b> 项</span>' +
+    '<span class="spacer"></span>' +
+    '<button class="btn small danger" data-bulk-del disabled>' + label + '</button>';
+
+  host.insertBefore(bar, host.firstChild);
+
+  const allBox = bar.querySelector('.check-all');
+  const countEl = bar.querySelector('.bulk-count b');
+  const delBtn = bar.querySelector('[data-bulk-del]');
+
+  function checks() { return Array.from(host.querySelectorAll('.row-check')); }
+
+  function refresh() {
+    const boxes = checks();
+    const n = boxes.filter(b => b.checked).length;
+    countEl.textContent = String(n);
+    delBtn.disabled = n === 0;
+    delBtn.textContent = n ? label + '（' + n + '）' : label;
+    allBox.checked = boxes.length > 0 && n === boxes.length;
+    allBox.indeterminate = n > 0 && n < boxes.length;
+  }
+
+  allBox.addEventListener('change', () => {
+    checks().forEach(b => { b.checked = allBox.checked; });
+    refresh();
+  });
+
+  host.addEventListener('change', e => {
+    if (e.target.classList.contains('row-check')) refresh();
+  });
+
+  delBtn.addEventListener('click', async () => {
+    const boxes = checks();
+    const picked = [];
+    boxes.forEach((b, i) => { if (b.checked) picked.push(i); });
+    if (!picked.length) return;
+    if (!confirm('确定删除选中的 ' + picked.length + ' 项？此操作不可撤销。')) return;
+    delBtn.disabled = true;
+    try {
+      await onDelete(picked);
+    } catch (e) {
+      alert('批量删除失败：' + e.message);
+    }
+  });
+
+  return { refresh: refresh, bar: bar };
+}
 
 /* ================= 拖拽排序通用组件 ================= */
 function enableDragSort(container, rowSelector, onReorder) {

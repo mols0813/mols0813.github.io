@@ -1,36 +1,50 @@
 {
   "projects": [
     {
-      "name": "多线激光相机视觉系统",
-      "desc": "",
-      "stack": [],
-      "status": "进行中",
-      "repo": "",
-      "featured": true
-    },
-    {
-      "name": "电磁式多圈绝对值旋转编码器",
-      "desc": "",
+      "name": "电涡流式增量值线性编码器开发",
+      "desc": "基于GD32E103TBU6（Cortex-M4）裸机开发，集成ADC、TIM、DMA外设，支持UART、SPI、ABZ协议并进行性能优化。",
       "stack": [
-        "VHDL"
+        "C"
       ],
       "status": "已发布",
       "repo": "",
       "featured": false
     },
     {
-      "name": "电涡流式增量值线性编码器",
-      "desc": "",
-      "stack": [],
+      "name": "电磁式多圈绝对值旋转编码器开发",
+      "desc": "基于高云FPGA（GW1N-4B）逻辑开发，以PLL生成MA时钟、状态机实现 BiSS-C 时序、异步 FIFO 完成跨时钟域缓冲、除法器与 Flash 分别承担数据换算与参数存储，构建完整的绝对式编码器BISSC接口方案。",
+      "stack": [
+        "VHDL、BISSC、CORDIC算法"
+      ],
       "status": "已发布",
       "repo": "",
       "featured": false
     },
     {
       "name": "3D结构光相机视觉系统",
-      "desc": "",
-      "stack": [],
+      "desc": "基于NVIDIA TX2 NX核心板的嵌入式Linux系统开发，包括L4T系统裁剪与移植、编译脚本与工具链Linux驱动/应用开发",
+      "stack": [
+        "C++、Docker、QT、OpneCV"
+      ],
       "status": "已发布",
+      "repo": "",
+      "featured": false
+    },
+    {
+      "name": "多线激光相机视觉系统",
+      "desc": "基于飞凌嵌入式RK3588核心板的嵌入式Linux系统开发，包括U-Boot 、Kernel 、设备树移植，构建根文件系统、Linux驱动/应用开发",
+      "stack": [
+        "C++、Docker、QT、OpneCL"
+      ],
+      "status": "进行中",
+      "repo": "",
+      "featured": true
+    },
+    {
+      "name": "基于万兆以太网的2D相机系统研发",
+      "desc": "基于Zynq7045的异构开发，ARM负责网络通信与链路检测、相机控制、状态监测、参数管理和在线升级 ，FPGA负责传感器数据处理与发送",
+      "stack": [],
+      "status": "进行中",
       "repo": "",
       "featured": false
     }
