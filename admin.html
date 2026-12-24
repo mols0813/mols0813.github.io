@@ -1241,9 +1241,53 @@ $('#btn-save-entry').addEventListener('click', async () => {
 
 /* ================= 工具箱 ================= */
 let toolsData = null;
+let editingTool = { gi: -1, ti: -1 };
+
+/* 打开工具编辑器 */
+function openToolEditor(gi, ti) {
+  if (!toolsData) return;
+  const g = toolsData.groups[gi];
+  if (!g) return;
+  const t = g.tools[ti];
+  if (!t) return;
+
+  editingTool = { gi: gi, ti: ti };
+
+  // 填充分组下拉
+  const sel = $('#tl-group');
+  sel.innerHTML = '';
+  toolsData.groups.forEach((x, i) => {
+    const o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = x.name || ('分组 ' + (i + 1));
+    sel.appendChild(o);
+  });
+  sel.value = String(gi);
+
+  $('#tl-name').value = t.name || '';
+  $('#tl-desc').value = t.desc || '';
+  $('#tl-file').value = t.file || '';
+  $('#tl-note').value = t.note || '';
+  $('#tl-tags').value = (t.tags || []).join(', ');
+  $('#tl-icon').value = t.icon || 'tool';
+  $('#tl-featured').checked = !!t.featured;
+  $('#tool-editor-title').textContent = '编辑工具：' + (t.name || '未命名');
+  $('#tool-editor').classList.remove('hidden');
+  $('#tool-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 
 async function renderTools() {
   const box = $('#tools-list');
+  // 记住正在输入的字段，重绘后恢复焦点
+  const active = document.activeElement;
+  let focusKey = null, selStart = null, selEnd = null;
+  if (active && box.contains(active)) {
+    const cls = active.className;
+    if (cls && cls.indexOf('t-') === 0 || cls === 'tg-name' || cls === 'tg-desc') {
+      focusKey = cls + '|' + (active.closest('[data-tool]') ? active.closest('[data-tool]').dataset.tool : (active.closest('[data-tgroup]') ? active.closest('[data-tgroup]').dataset.tgroup : ''));
+      selStart = active.selectionStart; selEnd = active.selectionEnd;
+    }
+  }
   try {
     toolsData = await loadJSON('data/tools.json');
     if (!toolsData.groups || !toolsData.groups.length) {
@@ -1262,11 +1306,30 @@ async function renderTools() {
         '<div class="field" style="flex:2"><label>名称</label><input type="text" class="t-name" value="' + esc(t.name) + '"></div>' +
         '<div class="field" style="flex:2"><label>说明</label><input type="text" class="t-desc" value="' + esc(t.desc || '') + '"></div>' +
         '<div class="field" style="flex:1"><label>文件路径</label><input type="text" class="t-file" value="' + esc(t.file || '') + '"></div>' +
-        '<div class="field" style="flex:0 0 auto;justify-content:flex-end"><label>&nbsp;</label><button class="btn small danger" data-del-tool="' + gi + ':' + ti + '">删</button></div>' +
+        '<div class="field" style="flex:0 0 auto;justify-content:flex-end"><label>&nbsp;</label>' +
+        '<div class="inline-actions"><button class="btn small" data-edit-tool="' + gi + ':' + ti + '">编辑</button>' +
+        '<button class="btn small danger" data-del-tool="' + gi + ':' + ti + '">删</button></div></div>' +
         '</div>'
       ).join('') +      '<div style="margin-top:8px"><button class="btn small" data-add-tool="' + gi + '">＋ 加工具</button></div>' +
       '</div>'
     ).join('');
+    // 恢复焦点与光标位置（重绘后不丢输入焦点）
+    if (focusKey) {
+      const parts = focusKey.split('|');
+      const cls = parts[0], idx = parts[1];
+      let el = null;
+      if (cls === 'tg-name' || cls === 'tg-desc') {
+        const card = box.querySelector('[data-tgroup="' + idx + '"]');
+        if (card) el = card.querySelector('.' + cls);
+      } else {
+        const row = box.querySelector('[data-tool="' + idx + '"]');
+        if (row) el = row.querySelector('.' + cls);
+      }
+      if (el) {
+        el.focus();
+        try { if (selStart != null) el.setSelectionRange(selStart, selEnd); } catch (err) {}
+      }
+    }
   } catch (e) {
     box.innerHTML = '<p class="empty">读取失败：' + esc(e.message) + '</p>';
   }
@@ -1290,56 +1353,118 @@ function collectTools() {
   });
 }
 
-$('#tools-list').addEventListener('click', e => {
-  const addT = e.target.closest('[data-add-tool]');
-  const delT = e.target.closest('[data-del-tool]');
-  const delG = e.target.closest('[data-del-toolgroup]');
-  if (!addT && !delT && !delG) return;
-  collectTools();
-  if (addT) {
-    const gi = +addT.dataset.addTool;
-    toolsData.groups[gi].tools = toolsData.groups[gi].tools || [];
-    toolsData.groups[gi].tools.push({ name: '', desc: '', file: '', note: '', tags: [], featured: false });
-    renderTools();
-  } else if (delT) {
-    const [gi, ti] = delT.dataset.delTool.split(':').map(Number);
-    if (!confirm('确定删除这个工具？')) return;
-    toolsData.groups[gi].tools.splice(ti, 1);
-    renderTools();
-  } else {
-    if (!confirm('确定删除整个分组（含全部工具）？')) return;
-    toolsData.groups.splice(+delG.dataset.delToolgroup, 1);
-    renderTools();
-  }
-});
-
-$('#btn-add-tool-group').addEventListener('click', () => {
+/* 工具箱：把内存数据同步进草稿（否则重绘时会读到旧草稿，表现为"没反应"） */
+async function syncToolsToDraft(label) {
   if (!toolsData) return;
-  toolsData.groups.push({ name: '新分组', desc: '', tools: [] });
-  renderTools();
-});
-
-$('#btn-save-tools').addEventListener('click', async () => {
-  if (!toolsData) return;
-  collectTools();
   const jsonText = JSON.stringify(toolsData, null, 2);
-  await writeF('data/tools.json', jsonText + '\n', '工具箱已修改');
-  // 同步更新 tools.html 里的内嵌兜底数据，避免两处不一致
+  await writeF('data/tools.json', jsonText + '\n', label || '工具箱已修改');
+  // 同步 tools.html 里的内嵌兜底数据
   try {
     const html = await readF('tools.html');
     const updated = html.replace(
       /(<script id="tools-data" type="application\/json">)[\s\S]*?(<\/script>)/,
       '$1\n' + jsonText.replace(/\$/g, '$$$$') + '\n  $2'
     );
-    await writeF('tools.html', updated);
+    await writeF('tools.html', updated, label || '工具箱已修改');
   } catch (e) {
     toast('data/tools.json 已保存，但内嵌数据同步失败：' + e.message);
   }
+}
+
+$('#tools-list').addEventListener('click', async e => {
+  const addT = e.target.closest('[data-add-tool]');
+  const delT = e.target.closest('[data-del-tool]');
+  const delG = e.target.closest('[data-del-toolgroup]');
+  const editT = e.target.closest('[data-edit-tool]');
+  if (editT) {
+    collectTools();
+    const [gi, ti] = editT.dataset.editTool.split(':').map(Number);
+    openToolEditor(gi, ti);
+    return;
+  }
+  if (!addT && !delT && !delG) return;
+  collectTools();
+
+  if (addT) {
+    const gi = +addT.dataset.addTool;
+    toolsData.groups[gi].tools = toolsData.groups[gi].tools || [];
+    toolsData.groups[gi].tools.push({ name: '', desc: '', file: '', note: '', tags: [], featured: false });
+    await syncToolsToDraft('新增工具');
+    toast('已加入草稿：填写内容后点「保存全部」');
+    renderTools();
+  } else if (delT) {
+    const [gi, ti] = delT.dataset.delTool.split(':').map(Number);
+    const name = (toolsData.groups[gi].tools[ti] || {}).name || '这个工具';
+    if (!confirm('确定删除工具「' + name + '」？删除会先进入草稿，发布后才生效。')) return;
+    toolsData.groups[gi].tools.splice(ti, 1);
+    await syncToolsToDraft('删除工具：' + name);
+    toast('已从草稿中删除：' + name);
+    renderTools();
+  } else {
+    if (!confirm('确定删除整个分组（含全部工具）？删除会先进入草稿，发布后才生效。')) return;
+    const gi = +delG.dataset.delToolgroup;
+    const gname = (toolsData.groups[gi] || {}).name || '这个分组';
+    toolsData.groups.splice(gi, 1);
+    await syncToolsToDraft('删除分组：' + gname);
+    toast('已从草稿中删除分组：' + gname);
+    renderTools();
+  }
+});
+
+$('#btn-add-tool-group').addEventListener('click', async () => {
+  if (!toolsData) return;
+  toolsData.groups.push({ name: '新分组', desc: '', tools: [] });
+  await syncToolsToDraft('新增分组');
+  toast('已加入草稿：填写分组名后点「保存全部」');
+  renderTools();
+});
+
+$('#btn-save-tools').addEventListener('click', async () => {
+  if (!toolsData) return;
+  collectTools();
+  await syncToolsToDraft('工具箱已保存');
   toast('工具箱已存入草稿');
   renderTools();
 });
 
 $('#btn-cancel-tool').addEventListener('click', () => $('#tool-editor').classList.add('hidden'));
+
+/* 保存单个工具到草稿 */
+$('#btn-save-tool').addEventListener('click', async () => {
+  if (!toolsData) return;
+  const name = $('#tl-name').value.trim();
+  if (!name) return alert('工具名称不能为空');
+
+  const targetGi = +$('#tl-group').value;
+  const gi = editingTool.gi, ti = editingTool.ti;
+  if (gi < 0 || !toolsData.groups[gi] || !toolsData.groups[gi].tools[ti]) {
+    return alert('没有选中的工具');
+  }
+
+  const updated = {
+    name: name,
+    desc: $('#tl-desc').value.trim(),
+    file: $('#tl-file').value.trim(),
+    note: $('#tl-note').value.trim(),
+    tags: csv($('#tl-tags').value),
+    icon: $('#tl-icon').value,
+    featured: $('#tl-featured').checked
+  };
+
+  // 如果换了分组，先从原分组移除
+  if (targetGi !== gi) {
+    toolsData.groups[gi].tools.splice(ti, 1);
+    toolsData.groups[targetGi].tools = toolsData.groups[targetGi].tools || [];
+    toolsData.groups[targetGi].tools.push(updated);
+  } else {
+    toolsData.groups[gi].tools[ti] = updated;
+  }
+
+  await syncToolsToDraft('编辑工具：' + name);
+  $('#tool-editor').classList.add('hidden');
+  toast('已存入草稿：' + name);
+  renderTools();
+});
 
 /* ================= 导航链接 ================= */
 async function renderLinks() {

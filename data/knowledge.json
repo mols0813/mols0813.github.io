@@ -47,125 +47,9 @@
       "level": 4,
       "status": "solid",
       "note": "release 分支+cherry-pick，commit 规范在用"
-    },
-    {
-      "name": "MCU 外设与寄存器",
-      "domain": "embedded",
-      "layer": 3,
-      "level": 5,
-      "status": "solid",
-      "note": "ADC/TIM/UART/SPI/DMA 全外设，寄存器级调试"
-    },
-    {
-      "name": "中断系统",
-      "domain": "embedded",
-      "layer": 2,
-      "level": 4,
-      "status": "solid",
-      "note": "NVIC/EXTI 实战熟；嵌套抢占的形式化规则需要复习"
-    },
-    {
-      "name": "低功耗设计",
-      "domain": "embedded",
-      "layer": 3,
-      "level": 5,
-      "status": "solid",
-      "note": "STOP 19μA 实绩，唤醒链与测量方法完整"
-    },
-    {
-      "name": "Linux 系统与内核",
-      "domain": "embedded",
-      "layer": 1,
-      "level": 2,
-      "status": "learning",
-      "note": "RK3588 启动链对照学习中；内存管理/调度原理模糊"
-    },
-    {
-      "name": "Linux 驱动",
-      "domain": "embedded",
-      "layer": 1,
-      "level": 2,
-      "status": "learning",
-      "note": "LCD 驱动经验；下一步把 I2C 传感器重写为 platform driver"
-    },
-    {
-      "name": "Buildroot/文件系统",
-      "domain": "embedded",
-      "layer": 2,
-      "level": 2,
-      "status": "learning",
-      "note": "做过根文件系统制作，Buildroot 体系化使用中"
-    },
-    {
-      "name": "FPGA IP 核应用",
-      "domain": "hetero",
-      "layer": 3,
-      "level": 4,
-      "status": "solid",
-      "note": "时钟/除法器/RAM/FIFO/移位寄存器，Gowin 工具链"
-    },
-    {
-      "name": "AXI 总线",
-      "domain": "hetero",
-      "layer": 1,
-      "level": 1,
-      "status": "todo",
-      "note": "异构岗位高频考点；从 SPI 分工经验迁移，Zynq 实验待做"
-    },
-    {
-      "name": "Zynq PS/PL",
-      "domain": "hetero",
-      "layer": 1,
-      "level": 1,
-      "status": "todo",
-      "note": "概念可迁移；FSBL/启动差异待实操"
-    },
-    {
-      "name": "PCIe",
-      "domain": "hetero",
-      "layer": 1,
-      "level": 1,
-      "status": "todo",
-      "note": "JD 要求；lspci→dmesg→LTSSM 排查路径待建"
     }
   ],
   "entries": [
-    {
-      "title": "为什么 90° 正交 + 四倍频能同时得到位移和方向？",
-      "domain": "measure",
-      "layer": 0,
-      "status": "solid",
-      "anchor": "",
-      "answer": "A/B 相位差 90°，四倍频在两个相位的上升/下降沿各计一次：A 超前 B 为正转、滞后为反转，方向由边沿序列判别。计数分辨率提高到 1/4 周期。",
-      "next": "用逻辑分析仪抓正反转波形各一段，对照计数器实际输出验证边沿序列判别逻辑。"
-    },
-    {
-      "title": "CORDIC 为什么不用乘法器也能算 arctan？误差上界怎么估？",
-      "domain": "measure",
-      "layer": 0,
-      "status": "learning",
-      "anchor": "已会用：迭代旋转、增益校正、查表参数整定",
-      "answer": "",
-      "next": "手推一次 6 位迭代的旋转公式，写出增益 K=∏√(1+2^-2i) 的收敛上界；对照实测解算残差。"
-    },
-    {
-      "title": "激光干涉仪测量方程和 Renishaw 误差表怎么对应？",
-      "domain": "measure",
-      "layer": 0,
-      "status": "learning",
-      "anchor": "会操作：触发采集、线性插值补偿、Flash 查表",
-      "answer": "",
-      "next": "读 Renishaw 手册的测量方程章节，把自己的等角度采样误差表和干涉仪原理误差逐项对照，写一页笔记。"
-    },
-    {
-      "title": "NVIC 抢占规则和 Linux 中断上半/下半部的本质区别是什么？",
-      "domain": "embedded",
-      "layer": 0,
-      "status": "learning",
-      "anchor": "MCU 侧已实战：优先级分组、中断嵌套、临界区",
-      "answer": "",
-      "next": "把 rtu-boot 的中断使用清单列出来，逐条标注在 Linux 里对应什么（硬irq/softirq/tasklet/workqueue），找出概念缺口。"
-    },
     {
       "title": "为什么 Linux 驱动要先 ioremap 再访问寄存器？和 MCU 直接读写差在哪？",
       "domain": "embedded",
@@ -183,33 +67,6 @@
       "anchor": "rtu-boot 实做：串口 IAP+CRC 校验+回滚",
       "answer": "",
       "next": "RK3588 串口日志逐阶段标注：BootROM/TPL/SPL/U-Boot 各输出了什么、各自完成了什么，画成对照表。"
-    },
-    {
-      "title": "Buildroot 的 menuconfig 裁剪逻辑和「最小可用系统」的边界在哪？",
-      "domain": "embedded",
-      "layer": 0,
-      "status": "learning",
-      "anchor": "手做过根文件系统（BusyBox 级别）",
-      "answer": "",
-      "next": "RK3588 上用 Buildroot 出一个能跑串口的最小镜像，记录每个裁剪决策的理由。"
-    },
-    {
-      "title": "AXI 和我熟悉的 SPI 片间通信差在哪？PS/PL 分工本质是什么？",
-      "domain": "hetero",
-      "layer": 0,
-      "status": "todo",
-      "anchor": "GW1N+GD32 用 SPI 分工：FPGA 采集、ARM 解算——PS/PL 是同一问题的 Zynq 答案",
-      "answer": "",
-      "next": "先读 AXI4-Lite 握手时序，对照 SPI 主从时序写一篇「同构对比」笔记；有条件再做 Zynq Vivado 例程。"
-    },
-    {
-      "title": "DDR 初始化为什么由固定 bin 完成？训练失败在现象上长什么样？",
-      "domain": "hetero",
-      "layer": 0,
-      "status": "todo",
-      "anchor": "无；从「Flash 等待周期随主频调整」经验迁移：存储器初始化依赖时序参数",
-      "answer": "",
-      "next": "读 RK U-Boot 的 DDR init 调用链，搞清 bin 的角色；故意配错参数观察启动失败现象。"
     }
   ]
 }
