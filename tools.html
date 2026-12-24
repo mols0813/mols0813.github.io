@@ -59,76 +59,23 @@
 {
   "groups": [
     {
-      "name": "固件与刷写",
-      "desc": "烧录、升级、批量刷机与固件完整性检查",
+      "name": "Git代码管理",
+      "desc": "推送、拉取远程代码",
       "icon": "flash",
       "tools": [
         {
-          "name": "RK3588 批量烧录脚本",
-          "desc": "调用 RKDevTool 批量升级固件，支持多台连续烧录与失败自动重试。",
-          "icon": "flash",
-          "file": "tools/flash_rk3588.bat",
-          "note": "需本机已安装 RKDevTool v3.28，并让设备进入 Loader 模式。",
-          "tags": ["Windows", "RK3588", "批量"],
-          "featured": true
-        },
-        {
-          "name": "固件包校验脚本",
-          "desc": "检查 RKIMG / update.img 的 CRC 与头部完整性，升级前先跑一遍避免刷坏。",
-          "icon": "shield",
-          "file": "tools/verify_image.py",
-          "note": "对 Rockchip 导出的 .img 包做 CRC 校验与截断检测。",
-          "tags": ["跨平台", "Python", "校验"],
-          "featured": false
-        },
-        {
-          "name": "串口日志采集",
-          "desc": "循环抓取串口输出并按毫秒时间戳落盘，便于事后回溯问题发生时刻。",
-          "icon": "terminal",
-          "file": "tools/serial_log.py",
-          "note": "依赖 pyserial：pip install pyserial；--list 可列出可用串口。",
-          "tags": ["跨平台", "Python", "日志"],
-          "featured": true
-        }
-      ]
-    },
-    {
-      "name": "调试上位机",
-      "desc": "自写的桌面小软件与信号分析工具",
-      "icon": "monitor",
-      "tools": [
-        {
-          "name": "串口调试助手",
-          "desc": "多串口同时收发，支持 HEX 收发、定时发送与原始日志落盘。",
-          "icon": "monitor",
-          "file": "tools/serial_debugger.py",
-          "note": "Tkinter + pyserial，免安装，Python 直接运行即可。",
-          "tags": ["Windows", "Python", "GUI"],
-          "featured": true
-        },
-        {
-          "name": "编码器信号质量分析",
-          "desc": "导入采集到的 A/B 波形，算出正交度偏差、周期抖动与疑似丢数。",
-          "icon": "chart",
-          "file": "tools/encoder_analyzer.py",
-          "note": "输入 CSV 需含 time/a/b 三列；--plot 可输出误差分布图。",
-          "tags": ["跨平台", "Python", "信号分析"],
-          "featured": false
-        },
-        {
-          "name": "I2C 抓包解码",
-          "desc": "解析逻辑分析仪导出的 CSV，还原设备地址、读写方向与数据内容。",
-          "icon": "chip",
-          "file": "tools/i2c_decoder.py",
-          "note": "支持 Saleae Logic 导出格式；--filter 0x68 可只看某设备。",
-          "tags": ["跨平台", "Python", "协议"],
+          "name": "GitHub 凭据配置",
+          "desc": "方便git远程代码推送和维护",
+          "file": "personal page\\script\\GitHub 凭据配置.txt\"",
+          "note": "",
+          "tags": [],
           "featured": false
         }
       ]
     }
   ]
 }
-</script>
+  </script>
 
 <footer class="site-footer">
   <div class="wrap">

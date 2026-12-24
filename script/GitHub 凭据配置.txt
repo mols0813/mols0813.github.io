@@ -1,0 +1,35 @@
+问题 git push 到 GitHub 时报错：
+
+代码块
+
+
+fatal: could not read Username for 'https://github.com': No such file or directory
+原因：本机 Git 凭据助手（manager）里没有 GitHub 的认证信息。
+
+解决方法
+
+1. 获取 GitHub Personal Access Token (PAT)
+
+打开 https://github.com/settings/tokens
+Generate new token (classic)
+勾选 repo 权限
+生成并复制 token（只显示一次）
+2. 写入 Windows 凭据管理器
+
+powershell
+
+
+cmdkey /add:github.com /user:你的GitHub用户名 /pass:你的PAT
+3. 验证
+
+powershell
+
+
+# 凭据管理器 → Windows 凭据 → 应能看到 github.com 条目
+4. 推送
+
+bash
+
+
+git push -u origin main
+此后推送不再需要重复输入用户名/密码。

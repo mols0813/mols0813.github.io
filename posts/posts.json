@@ -1,14 +1,6 @@
 {
   "posts": [
     {
-      "slug": "hello-world",
-      "title": "为什么我要有一个自己的主页",
-      "date": "2026-12-11",
-      "tags": [
-        "随笔"
-      ]
-    },
-    {
       "slug": "github-pages-guide",
       "title": "用 GitHub Pages 搭一个不要维护的博客",
       "date": "2026-12-08",
