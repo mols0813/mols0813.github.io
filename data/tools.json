@@ -42,9 +42,9 @@
       "desc": "相机SDK软件包，含Win和Linux",
       "tools": [
         {
-          "name": "",
-          "desc": "",
-          "file": "",
+          "name": "theseus3d-sdk-v1.1.5",
+          "desc": "3D 相机SDK(C++)",
+          "file": "https://github.com/mols0813/theseus3d-sdk-v1.1.5",
           "note": "",
           "tags": [],
           "featured": false
