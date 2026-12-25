@@ -8,7 +8,7 @@
         {
           "name": "GitHub 凭据配置",
           "desc": "方便git远程代码推送和维护",
-          "file": "https://github.com/mols0813/mols0813.github.io/blob/main/script/GitHub%20%E5%87%AD%E6%8D%AE%E9%85%8D%E7%BD%AE.txt",
+          "file": "https://github.com/mols0813/mols0813.github.io/blob/main/script",
           "note": "",
           "tags": [],
           "featured": false
@@ -21,8 +21,30 @@
       "tools": [
         {
           "name": "3DCameraFlasher",
-          "desc": "3D 结构光相机固件安装工具",
+          "desc": "3D 结构光相机固件安装工具(Python)",
           "file": "https://github.com/mols0813/theseus3d-flasher-V1.2",
+          "note": "",
+          "tags": [],
+          "featured": false
+        },
+        {
+          "name": "theseus_camera_ui",
+          "desc": "3D 相机SDK测试软件(Qt)",
+          "file": "https://github.com/mols0813/theseus_camera_ui",
+          "note": "",
+          "tags": [],
+          "featured": false
+        }
+      ]
+    },
+    {
+      "name": "SDK软件包",
+      "desc": "相机SDK软件包，含Win和Linux",
+      "tools": [
+        {
+          "name": "",
+          "desc": "",
+          "file": "",
           "note": "",
           "tags": [],
           "featured": false

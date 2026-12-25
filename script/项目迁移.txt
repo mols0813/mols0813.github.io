@@ -1,0 +1,10 @@
+1、项目的远程地址和邮箱是多少
+2、我需要的
+设置用户名： git config --global user.name "Jade Wu"
+设置邮箱： git config --global user.email "wuyulong0813@163.com"
+远程地址：https://github.com/mols0813/theseus_camera_ui
+
+3、如果我要求清理git，重新初始化。你就删除 .git文件（重新初始化），配置 .gitignore，重写 正确的README 和依赖，构建产物和一些编译产物就不追踪
+提交信息为：Initial commit
+4、重命名为 main，提交并推送远程仓库
+5、我本机已添加ssh key到github
